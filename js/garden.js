@@ -162,7 +162,7 @@ vec3 ink(vec3 c,float l){ return c/max(l,.02)*mix(.62,.97,smoothstep(.05,.7,l));
 vec3 develop(int m, vec2 px){
   if(m==0) return textureLod(uFilm,px/uRes,0.).rgb;
   if(m==1){ float s=6.*uDpr; vec2 id=floor(px/s); vec3 c=film((id+.5)*s,s); float l=peak(c);
-    float r=sqrt(smoothstep(.03,.95,l))*.56*s, d=length(px-(id+.5)*s);
+    float r=sqrt(smoothstep(.03,.95,l))*.68*s, d=length(px-(id+.5)*s);
     return ink(c,l)*smoothstep(r+.6*uDpr,r-.6*uDpr,d)*step(.06,l); }
   if(m==2){ float s=6.5*uDpr; vec2 id=floor(px/s); vec3 c=film((id+.5)*s,s); float l=peak(c);
     vec3 e=film((id+vec2(1.5,.5))*s,s), f=film((id+vec2(.5,1.5))*s,s);
@@ -274,7 +274,7 @@ const LEAF = L(1, [1, .2, .7, .85], [.4, .7, .9, .1], [.02, 4, 0, 0], [.9, .7, 0
 
 export const TINT = {
   // light: how strongly each channel is absorbed (reads as ink on pale paper)
-  rose: [.56, 1, .88], wine: [.38, 1, .8], smoke: [.94, 1, .97], mauve: [.72, 1, .9], night: [1.5, 2, 1.85],
+  rose: [.56, 1, .88], wine: [.38, 1, .8], smoke: [.94, 1, .97], mauve: [.72, 1, .9],
   // dark: what the negative glows on black
   glow: [1, .52, .64], pearl: [1, .86, .88], blush: [1, .68, .76], ember: [1, .3, .42],
 };

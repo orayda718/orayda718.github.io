@@ -136,7 +136,7 @@ function start() {
     garden.add({ species: SPECIES.tulip, tint: TINT.mauve, seed: .55, tilt: .32, roll: -.22, dense: .8, leaves: [{ t: .35, size: .9, roll: .7 }] }),
   ];
   for (const f of closing) { f.bloom = f.grow = 0; f.stemWidth = [4.6, 2.4]; }
-  const fly = { on: true, x: -90, y: innerHeight * .34, scale: 34, flap: .4, dir: .3, tint: TINT.wine, vx: 0, vy: 0, rest: 0, look: 0, goal: null }; garden.wings.push(fly);
+  const fly = { on: true, x: innerWidth + 80, y: innerHeight * .4, scale: 34, flap: .4, dir: .3, tint: TINT.wine, vx: 0, vy: 0, rest: 0 }; garden.wings.push(fly);
 
   const letters = $$('.word path').map(el => ({ el, w: 0, x: 0, y: 0 }));
   let W, H, small, name = {}, tops = {}, fade = 0;
@@ -167,6 +167,12 @@ function start() {
     const L = small ? Math.min(W * .48, H * .26) : Math.min(W * .21, H * .4), foot = tops.contact + contact.offsetHeight;
     (small ? [[.27, .16, 1], [.82, .3, .95], [1.3, .3, .5], [1.4, .3, .4]] : [[.71, .34, 1, .66], [.9, .6, .92, .8], [.47, .2, .62, .62], [.985, .93, .55, .95]])
       .forEach(([x, y, k, r], i) => { const f = closing[i]; f.scale = L * k; f.x = W * x; f.y = tops.contact + contact.offsetHeight * y; f.root = small ? [W * 1.12, tops.contact + contact.offsetHeight * (y + .3)] : [W * r, foot + fade * .8]; });
+    // The frame has its own size for each flower, so it stays small however big the flowers get.
+    const frame = small ? Math.min(W * .3, 150) : Math.min(W * .135, H * .25);
+    [1.18, 1.12, .74, .8].forEach((k, i) => { heroFlowers[i].frame = frame * k; });
+    star.frame = small ? Math.min(W * .34, H * .17) : Math.min(W * .19, H * .33);
+    for (const { f } of spots) f.frame = small ? W * .36 : Math.min(W * .21, H * .4);
+    for (const f of closing) f.frame = small ? W * .33 : Math.min(W * .17, H * .29);
     letters.forEach(l => { const b = l.el.getBoundingClientRect(); l.x = b.left + b.width / 2; l.y = b.top + b.height / 2 + sy; });
     dirty = true;
   }
@@ -247,13 +253,13 @@ function start() {
     if (viewer.open) f = null;
     else if (fine) {
       const over = mouse.seen && !document.elementFromPoint(mouse.x, mouse.y)?.closest('a,button,summary');
-      f = over ? nearest(mouse.x, mouse.y, .95) : null; if (f) { const [a, b] = screen(f); x = a + (mouse.x - a) * .55; y = b + (mouse.y - b) * .55; }
+      f = over ? nearest(mouse.x, mouse.y, .95) : null; if (f) { const [a, b] = screen(f), k = 1 - .45 * Math.min(1, f.frame / f.scale); x = a + (mouse.x - a) * k; y = b + (mouse.y - b) * k; }
     } else {
       const seen = shown.filter(q => { const [a, b] = screen(q); return q !== star && q.visible && q.bloom > .7 && b > 60 && b < H - 60 && a > 40 && a < W - 70; });
       f = seen[Math.floor(clock / 3.2) % seen.length]; if (f) { const [a, b] = screen(f); x = a + Math.sin(clock * .8) * f.scale * .21; y = b + Math.cos(clock * .63) * f.scale * .19; }
     }
     const k = calm ? 1 : 1 - Math.exp(-dt * 11);
-    if (f) { if (box.a < .02) Object.assign(box, { x, y, w: 0 }); box.x += (x - box.x) * k; box.y += (y - box.y) * k; box.w += (f.scale * (fine ? 1.05 : .95) - box.w) * k; }
+    if (f) { if (box.a < .02) Object.assign(box, { x, y, w: 0 }); box.x += (x - box.x) * k; box.y += (y - box.y) * k; box.w += (f.frame * (fine ? 1.05 : .95) - box.w) * k; }
     box.a += ((f ? 1 : 0) - box.a) * (calm ? 1 : Math.min(1, dt * 9));
     const left = box.x - box.w / 2, top = box.y - box.w / 2;
     lens.className = `lens ${f ? 'is-on' : ''} ${onFilm(box.y) ? 'on-film' : ''}`; lens.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`; lens.style.width = lens.style.height = `${box.w.toFixed(1)}px`;
@@ -275,31 +281,19 @@ function start() {
   }
   const onFilm = y => { const v = y + scrollY; return viewer.open || v > tops.work - fade * .5 && v < tops.about - fade * .5 || v > tops.contact + contact.offsetHeight + fade * .5; };
 
-  /* ---- butterfly: flies from petal to petal, always in full view ---- */
-  // It lands on the rim of a flower, half over the pale page, where its wings stand out.
-  function perch() {
-    const edge = fly.scale * 1.5, spots = [];
-    for (const f of shown) if (f.visible && f.bloom > .6) for (let i = 0; i < 12; i++) {
-      const [a, b] = screen(f), turn = (i + Math.random()) / 12 * Math.PI * 2, x = a + Math.cos(turn) * f.scale * .95, y = b + Math.sin(turn) * f.scale * .85;
-      if (x < edge || x > W - edge || y < edge + 40 || y > H - edge || inName(x, y)) continue;
-      const crowd = shown.reduce((n, q) => { const [c, d] = screen(q); return n + (q !== f && q.visible && Math.hypot(c - x, d - y) < q.scale ? 1 : 0); }, 0);
-      spots.push({ f, dx: x - a, dy: y - b, score: Math.random() - crowd * 2 + Math.min(1, Math.hypot(x - fly.x, y - fly.y) / 500) });
-    }
-    return spots.sort((a, b) => b.score - a.score)[0] ?? null;
-  }
-  const inName = (x, y) => x < name.right + 50 && y + scrollY > name.top - 50 && y + scrollY < tops.hero;
-  // With no flower on screen it leaves, and comes back with the next one.
+  /* ---- butterfly: visits whichever flower is on screen ---- */
   function updateFly(dt) {
-    fly.scale = small ? 34 : clamp(W * .042, 48, 72); fly.fixed = true;
-    const at = fly.goal && screen(fly.goal.f), lost = !at || at[1] + fly.goal.dy < 60 || at[1] + fly.goal.dy > H - 30 || !fly.goal.f.visible;
-    if (clock > fly.rest || lost && clock > fly.look) { fly.goal = perch(); fly.rest = clock + 6 + Math.random() * 4; fly.look = clock + .4; }
-    const [a, b] = fly.goal ? screen(fly.goal.f) : [W + 140, H * .3], gx = a + (fly.goal?.dx ?? 0), gy = b + (fly.goal?.dy ?? 0);
-    const dx = gx - fly.x, dy = gy - fly.y, d = Math.hypot(dx, dy), away = d > 26, wob = away ? 1 : 0, pull = Math.min(d, 260) * 2.2;
-    fly.vx += ((dx / (d + 1)) * pull + Math.sin(clock * 5.1) * 230 * wob - fly.vx * 2.4) * dt; fly.vy += ((dy / (d + 1)) * pull + Math.cos(clock * 6.7) * 280 * wob - fly.vy * 2.4) * dt;
-    fly.x += fly.vx * dt; fly.y += fly.vy * dt;
+    const y = scrollY, stops = shown.filter(f => { const [a, b] = screen(f); return f.visible && f.bloom > .6 && b > H * .15 && b < H * .92 && a < W * .95; });
+    if (clock > fly.rest || !fly.goal || !stops.includes(fly.goal)) { const o = stops.filter(f => f !== fly.goal); fly.goal = o[Math.floor(Math.random() * o.length)] ?? stops[0]; fly.rest = clock + 7 + Math.random() * 6; fly.off = [Math.random() - .5, -.5 - Math.random() * .35]; }
+    // It lands on the upper petals, or lower where those reach past the edge of the page.
+    const rim = fly.scale * 2; let gx = W + 140, gy = H * .2; if (fly.goal) { const [a, b] = screen(fly.goal); gx = clamp(a + fly.off[0] * fly.goal.scale, rim, W - rim); gy = clamp(b + fly.off[1] * fly.goal.scale, rim + 20, H - rim); }
+    fly.fixed = true; const dx = gx - fly.x, dy = gy - fly.y, d = Math.hypot(dx, dy), away = d > 26;
+    const wob = away ? 1 : 0, pull = Math.min(d, 260) * 1.5;
+    fly.vx += ((dx / (d + 1)) * pull + Math.sin(clock * 5.1) * 190 * wob - fly.vx * 2.4) * dt; fly.vy += ((dy / (d + 1)) * pull + Math.cos(clock * 6.7) * 230 * wob - fly.vy * 2.4) * dt;
+    fly.x += fly.vx * dt; fly.y += fly.vy * dt; const over = name.top - 50 - y; if (over > rim + 20 && fly.x < name.right + 40) fly.y = Math.min(fly.y, over); // never over the name
     const want = away ? .75 + .72 * Math.sin(clock * 21) : .55 + .5 * Math.sin(clock * 1.7); fly.flap += (want - fly.flap) * Math.min(1, dt * 24);
     const dir = away ? clamp(fly.vx * .004, -1, 1) : fly.dir * .98 + .3 * .02; fly.dir += (dir - fly.dir) * Math.min(1, dt * 4);
-    fly.tint = onFilm(fly.y) ? TINT.ember : TINT.night; // darker than any petal on paper, redder than any on film
+    fly.scale = small ? 26 : 42; fly.tint = onFilm(fly.y) ? TINT.glow : TINT.wine;
   }
 
   // The ink of each letter swells as the cursor comes near.
