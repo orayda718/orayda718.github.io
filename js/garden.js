@@ -12,10 +12,7 @@
   pale paper and as a glowing negative on black.
 */
 
-export const PRINT = { xray: 0, halftone: 1, rhinestone: 2, pixel: 3, scan: 4, ascii: 5, contour: 6, glass: 7 };
-
-/* What a pane of glass does: [blur in px, width of a rib, width of the bent rim]. */
-export const GLASS = { frost: [30, 0, 20], reed: [7, 38, 14], pill: [3, 0, 13] };
+export const PRINT = { xray: 0, halftone: 1, rhinestone: 2, pixel: 3, scan: 4, ascii: 5, contour: 6 };
 
 const NOISE = `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -44,7 +41,8 @@ vec3 petal(vec2 uv, float id, float b){
   float u=uv.x, v=uv.y, s0=uSeed*17.+id*3.7;
   float ang=uRing.x+uRing.y*id+(hash(vec2(id,uSeed))-.5)*.16;
   float len=uShape.x*mix(.62,1.,b)*(1.+(hash(vec2(id+9.,uSeed))-.5)*.14);
-  len*=1.-uEdge.z*(noise(vec2(u*4.+s0,s0))*.7+noise(vec2(u*15.,s0*2.))*.45)*smoothstep(.35,1.,v);
+  float tip=u*sqrt(clamp((1.-v)*5.,0.,1.));          // both sides meet at the tip, so it ends in a point and not a torn square
+  len*=1.-uEdge.z*(noise(vec2(tip*4.+s0,s0))*.7+noise(vec2(tip*15.,s0*2.))*.45)*smoothstep(.35,1.,v);
   float a=mix(.07,uPose.x,b)+(hash(vec2(id+3.,uSeed))-.5)*.22*b;
   a+=sin(uTime*.9+s0)*.022*uFlutter;
   float c=mix(.22,uPose.y,b)+sin(uTime*.7+s0*1.7)*.05*uFlutter; if(abs(c)<.01) c=.01;
@@ -54,9 +52,9 @@ vec3 petal(vec2 uv, float id, float b){
   vec3 N=-cos(th)*er+sin(th)*up;
   float tw=uPose.w*(.4+v); vec3 X=et*cos(tw)+N*sin(tw); N=N*cos(tw)-et*sin(tw);
   float w=halfWidth(v)*mix(.62,1.,b), s=u*w, cup=mix(3.2,uPose.z,b); if(abs(cup)<.02) cup=.02;
-  float au=abs(u), rf=uEdge.x*(.3+.7*b);
+  float au=abs(tip), rf=uEdge.x*(.3+.7*b);
   float ruf=rf*(v*v*pow(au,1.4)*sin(uEdge.y*v*3.1+sign(u)*1.7+s0+uTime*.5*uFlutter)
-               +smoothstep(.4,.95,v)*.34*sin(u*uEdge.y*.8+s0*1.3));
+               +smoothstep(.4,.95,v)*.34*sin(tip*uEdge.y*.8+s0*1.3));
   return er*r+up*h+X*sin(cup*s)/cup+N*((1.-cos(cup*s))/cup+ruf);
 }
 void main(){
@@ -108,7 +106,7 @@ layout(location=0) in vec2 aTS;            // t along, s across
 uniform vec2 uView; uniform float uTime;
 uniform int uKind;                         // 0: stem in page pixels, 1: stamens in flower space
 uniform vec2 uP[4]; uniform vec2 uWide;    // stem: width at root and head
-uniform float uGrow;
+uniform float uGrow, uInk;
 uniform vec2 uHead; uniform float uScale, uBloom, uSeed; uniform mat3 uRot;
 uniform vec4 uStamen;                      // length, spread, thread width, anther width
 out float vS, vT, vPx;
@@ -125,7 +123,7 @@ vec2 stamen(float t,float id){
 }
 void main(){
   float t=aTS.x, id=float(gl_InstanceID), w; vec2 p,q;
-  if(uKind==0){ float g=t*uGrow; p=stem(g); q=stem(g+.004); w=mix(uWide.x,uWide.y,g); w*=(smoothstep(1.02,.97,t)*.4+.6)*mix(.35,1.,smoothstep(0.,.12,g)); }
+  if(uKind==0){ float g=t*uGrow; p=stem(g); q=stem(g+.004); w=mix(uWide.x,uWide.y,g); w*=(smoothstep(1.02,.97,t)*.4+.6)*mix(mix(.35,.8,uInk),1.,smoothstep(0.,.12,g)); }
   else { p=stamen(t,id); q=stamen(t+.01,id);
     float head=smoothstep(.8,.9,t)*smoothstep(1.03,.95,t);
     w=(uStamen.z+uStamen.w*head)*uScale; }
@@ -137,12 +135,13 @@ void main(){
 
 const THREAD_FS = `#version 300 es
 precision highp float; precision highp int;
-in float vS, vT, vPx; uniform float uDense; uniform vec3 uTint; uniform int uKind; out vec4 o;
+in float vS, vT, vPx; uniform float uDense; uniform vec3 uTint; uniform int uKind; uniform float uInk; out vec4 o;
 void main(){
   float d=abs(vS)*vPx, r=vPx-1., cover=smoothstep(r+.9,r-.4,d);
   float s=min(d/max(r,.6),1.);
-  if(uKind==0) cover*=smoothstep(0.,.16,vT);
+  if(uKind==0) cover*=max(uInk,smoothstep(0.,.16,vT));
   float tube=uKind==0 ? .55+.95*pow(s,5.)+.25*smoothstep(.25,.0,abs(vS+.15)) : 1.5;
+  if(uKind==0) tube=mix(tube,2.15,uInk*smoothstep(.8,.15,vT));   // it leaves the pen as ink and turns sheer
   o=vec4((1.-exp(-tube*uDense*uTint))*cover,1.);
 }`;
 
@@ -151,12 +150,11 @@ void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2
 
 const PRINT_FS = `#version 300 es
 precision highp float; precision highp int;
-uniform sampler2D uFilm, uGlyphs, uPic; uniform vec2 uRes; uniform float uDpr, uTime, uGlyphN;
-const int BANDS=12, PANES=14, TRAIL=24;
-uniform float uBandY[BANDS]; uniform int uBandMode[BANDS]; uniform int uBandAlt[BANDS]; uniform float uBandFilm[BANDS];
-uniform vec4 uPane[PANES], uPaneLook[PANES]; uniform int uPanes;   // x, y, width, height; corner, blur, rib, rim
-uniform vec3 uTrail[TRAIL], uDrop;                                 // where the fog was wiped; the pointer
-uniform float uFade; uniform vec4 uPicBox, uPicLook;                                    // place; shape, how far the door is open, strength, corner
+uniform sampler2D uFilm, uGlyphs; uniform vec2 uRes; uniform float uDpr, uTime, uGlyphN;
+const int BANDS=12, PANES=14;
+uniform float uBandY[BANDS]; uniform int uBandMode[BANDS]; uniform float uBandFilm[BANDS];
+uniform vec4 uPane[PANES]; uniform int uPanes;   // the glass buttons: x, y, width, height
+uniform float uFade;
 out vec4 o;
 ${NOISE}
 vec3 film(vec2 px,float cell){ return textureLod(uFilm,px/uRes,max(0.,log2(cell)-.6)).rgb; }
@@ -164,16 +162,6 @@ float peak(vec3 c){ return max(c.r,max(c.g,c.b)); }
 vec3 ink(vec3 c,float l){ return c/max(l,.02)*mix(.62,.97,smoothstep(.05,.7,l)); }
 vec3 develop(int m, vec2 px){
   if(m==0) return textureLod(uFilm,px/uRes,0.).rgb;
-  if(m==7){ // cast in glass: clear inside, bright along the folds, with a thin film of colour
-    float e=2.6*uDpr; vec3 c=film(px,4.*uDpr); float l=peak(c), h=peak(textureLod(uFilm,px/uRes,0.).rgb);
-    vec2 g=vec2(peak(film(px+vec2(e,0),e))-peak(film(px-vec2(e,0),e)),peak(film(px+vec2(0,e),e))-peak(film(px-vec2(0,e),e)));
-    vec2 w=vec2(peak(film(px+vec2(e,0)*5.,e*4.))-peak(film(px-vec2(e,0)*5.,e*4.)),peak(film(px+vec2(0,e)*5.,e*4.))-peak(film(px-vec2(0,e)*5.,e*4.)));
-    vec3 n=normalize(vec3(-g*2.2-w*1.5,1.)); float rim=smoothstep(.0,.75,1.-n.z);
-    vec3 thin=.5+.5*cos(6.283*(vec3(.02,.3,.6)+l*.7+dot(n.xy,vec2(.5,-.3))));
-    thin=mix(thin,vec3(1.,.66,.82),.5);
-    float spark=pow(max(dot(n,normalize(vec3(-.5,.62,.6))),0.),22.);
-    float body=h*(1.-.62*smoothstep(.45,1.,l));
-    return min(vec3(.96),(body*vec3(.42,.27,.36)+thin*rim*.85+vec3(1.,.95,.98)*spark*.8)*smoothstep(.02,.16,l)); }
   if(m==1){ float s=6.*uDpr; vec2 id=floor(px/s); vec3 c=film((id+.5)*s,s); float l=peak(c);
     float r=sqrt(smoothstep(.03,.95,l))*.68*s, d=length(px-(id+.5)*s);
     return ink(c,l)*smoothstep(r+.6*uDpr,r-.6*uDpr,d)*step(.06,l); }
@@ -211,60 +199,27 @@ vec3 suit(vec3 c, bool onFilm){
 }
 // Positions below count from the top left, like the page does.
 vec3 print_(int m, vec2 p){ return develop(m,vec2(p.x,uRes.y-p.y)); }
-float corner(vec2 p, vec4 r, float k){ vec2 q=abs(p-r.xy-r.zw*.5)-r.zw*.5+k; return length(max(q,0.))+min(max(q.x,q.y),0.)-k; }
-// Frosted glass scatters light: average a disc of the film, with a little grain.
-vec3 frost(vec2 p, float rad){
+float pill(vec2 p, vec4 r){ float k=min(r.z,r.w)*.5; vec2 q=abs(p-r.xy-r.zw*.5)-r.zw*.5+k; return length(max(q,0.))+min(max(q.x,q.y),0.)-k; }
+vec3 blur(vec2 p, float rad){
   float turn=hash(floor(p))*6.283, lod=max(0.,log2(rad*.42)); vec3 c=vec3(0);
-  for(int i=0;i<14;i++){ float f=float(i), a=f*2.39996+turn; vec2 q=p+vec2(cos(a),sin(a))*sqrt((f+.5)/14.)*rad; c+=textureLod(uFilm,vec2(q.x,uRes.y-q.y)/uRes,lod).rgb; }
-  return c/14.;
+  for(int i=0;i<10;i++){ float f=float(i), a=f*2.39996+turn; vec2 q=p+vec2(cos(a),sin(a))*sqrt((f+.5)/10.)*rad; c+=textureLod(uFilm,vec2(q.x,uRes.y-q.y)/uRes,lod).rgb; }
+  return c/10.;
 }
-float wiped(vec2 p){
-  float w=0., R=74.*uDpr;
-  for(int i=0;i<TRAIL-1;i++){ vec3 a=uTrail[i], b=uTrail[i+1]; if(a.z<=0.) continue; vec2 d=b.xy-a.xy; if(b.z<=0.) d=vec2(0);
-    float t=clamp(dot(p-a.xy,d)/max(dot(d,d),1.),0.,1.); w=max(w,a.z*smoothstep(R,R*.35,length(p-a.xy-d*t))); }
-  return w;
-}
-vec3 picture(vec2 p, float lod){
-  vec2 u=(p-uPicBox.xy)/uPicBox.zw; float shape=uPicBox.z/uPicBox.w;     // fill the frame, keep the top left
-  if(uPicLook.x>shape) u.x*=shape/uPicLook.x; else u.y*=uPicLook.x/shape;
-  return textureLod(uPic,clamp(u,.002,.998),lod).rgb;
-}
-vec3 show(vec2 p, int m, float clear){
-  vec2 q=p; float rad=0., pill=0.;
-  for(int i=0;i<uPanes;i++){ vec4 r=uPane[i], k=uPaneLook[i]; float d=corner(p,r,k.x); if(d>=0.) continue;
-    // the rim of a pane is rounded, so it bends what is behind it
-    float rim=k.w>0.?max(0.,1.+d/k.w):0.; if(rim>0.){ vec2 e=vec2(1.,0.); vec2 n=normalize(vec2(corner(p+e.xy,r,k.x)-corner(p-e.xy,r,k.x),corner(p+e.yx,r,k.x)-corner(p-e.yx,r,k.x))+1e-5); q-=n*rim*rim*k.w*1.9; }
-    if(k.z>0.) q.x+=(fract((p.x-r.x)/k.z)-.5)*k.z*1.9;
-    rad=max(rad,k.y); if(k.z<=0.&&k.y<12.*uDpr) pill=smoothstep(0.,-1.5*uDpr,d); }
-  if(rad>12.*uDpr) rad*=1.-wiped(p); rad*=clear;
-  vec3 c=rad<.6*uDpr?print_(m,q):rad<3.*uDpr?mix(print_(m,q),frost(q,rad),smoothstep(.6*uDpr,3.*uDpr,rad)):frost(q,rad);
-  // the project's picture, behind a door of reeded glass
-  float in_=corner(p,uPicBox,uPicLook.w); if(uPicLook.z>0.&&in_<0.){
-    float door=uPicBox.x+uPicBox.z*uPicLook.y, x=p.x-door; vec3 t;
-    float open=x<0.?1.:1.-clear;
-    vec3 seen=picture(p,0.)*.86;
-    float w=uPicBox.z/17., f=fract(x/w); vec2 b=vec2(p.x+(f-.5)*w*1.5,p.y); vec3 soft=vec3(0);
-    for(int i=0;i<6;i++){ float a=float(i)*2.4+hash(floor(p))*6.283; soft+=picture(b+vec2(cos(a),sin(a))*(2.+float(i)*1.7)*uDpr,2.4); } soft/=6.;
-    float l=dot(soft,vec3(.3,.55,.15));
-    vec3 tone=mix(vec3(.13,.05,.08),vec3(.4,.22,.28),l*l*.7+.3*l); tone=mix(tone,soft*.42,.35);
-    tone*=.62+.5*smoothstep(0.,.55,f)*smoothstep(1.,.6,f); tone+=vec3(1.,.9,.94)*(.16*smoothstep(.14,.02,f)+.05*smoothstep(.9,1.,f));
-    t=mix(tone,seen,open); t+=vec3(1.,.93,.96)*.7*smoothstep(1.6*uDpr,0.,abs(x))*step(.002,uPicLook.y);
-    float a=uPicLook.z*smoothstep(0.,-1.2*uDpr,in_), front=peak(c)*mix(1.,.9,open);
-    c=mix(c,t*(1.-front)+c+vec3(.043,.024,.027),a);
-    c=mix(c,c*c*.16+vec3(.4,.1,.19),pill*a); }                             // the button on it is dark enough to read
-  return c;
+// A button is a rounded piece of glass: it blurs what is behind it a little, and its rim bends it.
+vec3 show(vec2 p, int m){
+  for(int i=0;i<uPanes;i++){ vec4 r=uPane[i]; float d=pill(p,r); if(d>=0.) continue;
+    float k=13.*uDpr, rim=max(0.,1.+d/k); vec2 e=vec2(1.,0.);
+    vec2 n=normalize(vec2(pill(p+e.xy,r)-pill(p-e.xy,r),pill(p+e.yx,r)-pill(p-e.yx,r))+1e-5);
+    return blur(p-n*rim*rim*k*1.9,3.*uDpr); }
+  return print_(m,p);
 }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y); int b=0;
   for(int i=1;i<BANDS;i++) if(p.y>=uBandY[i]) b=i;
-  vec2 d=p-uDrop.xy; float r=length(d)/max(uDrop.z,1.); vec3 c;
-  if(uDrop.z>1.&&r<1.){ // the pointer is a drop of glass: it magnifies, and its edge splits the light
-    float dome=sqrt(1.-r*r), edge=pow(r,7.); float k=1.-.3*dome-edge*.55, s=.028+.05*edge; int m=uBandAlt[b];
-    c=vec3(show(uDrop.xy+d*(k-s),m,0.).r,show(uDrop.xy+d*k,m,0.).g,show(uDrop.xy+d*(k+s),m,0.).b); }
-  else c=show(p,uBandMode[b],1.);
+  vec3 c=show(p,uBandMode[b]);
   // Between paper and film neither ink nor glow reads well, so the flowers melt away there.
   for(int i=1;i<BANDS;i++) if(abs(uBandFilm[i]-uBandFilm[i-1])>.5) c*=smoothstep(.12,.55,abs(p.y-uBandY[i])/uFade);
-  o=vec4(uBandMode[b]==7&&r>=1.||uPicLook.z>0.&&corner(p,uPicBox,uPicLook.w)<0.?c:suit(c,uBandFilm[b]>.5),1.);
+  o=vec4(suit(c,uBandFilm[b]>.5),1.);
 }`;
 
 /* ---------- species ------------------------------------------------------ */
@@ -348,7 +303,7 @@ export class Flower {
   constructor(o) {
     Object.assign(this, {
       species: SPECIES.poppy, x: 0, y: 0, root: [0, 0], scale: 200, yaw: 0, tilt: .6, roll: 0, seed: .3, dense: 1,
-      tint: TINT.rose, stemTint: TINT.smoke, stem: 1, stemWidth: [3.4, 2.2], bend: .4, leaves: [], bloom: 1, grow: 1,
+      tint: TINT.rose, stemTint: TINT.smoke, stem: 1, stemWidth: [3.4, 2.2], bend: .4, leaves: [], ink: 0, bloom: 1, grow: 1,
       visible: true, sway: 1, fixed: false,
     }, o);
     this.ox = this.oy = this.vx = this.vy = this.nod = this.vn = 0;
@@ -364,7 +319,7 @@ export class Flower {
 
 /* ---------- renderer ----------------------------------------------------- */
 
-const BANDS = 12, PANES = 14, TRAIL = 24; // the same numbers as in the print shader
+const BANDS = 12, PANES = 14; // the same numbers as in the print shader
 const GLYPHS = " .:;~+=xo*%#&@";
 
 export class Garden {
@@ -372,12 +327,12 @@ export class Garden {
     const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is not available');
     this.canvas = canvas; this.flowers = []; this.wings = []; this.quality = 2;
-    this.bands = [{ y: -1e6, mode: 0, alt: 1 }]; this.panes = []; this.trail = []; this.drop = [0, 0, 0]; this.pic = null; this.fade = 1;
+    this.bands = [{ y: -1e6, mode: 0 }]; this.panes = []; this.fade = 1;
     this.petal = this.program(PETAL_VS, PETAL_FS); this.thread = this.program(THREAD_VS, THREAD_FS); this.print = this.program(PRINT_VS, PRINT_FS);
     this.petalGrid = this.grid(28, 34, (i, j) => [i * 2 - 1, 1 - (1 - j) ** 1.25]);
     this.stemGrid = this.grid(2, 56, (i, j) => [j, i * 2 - 1]);
     this.empty = gl.createVertexArray();
-    this.glyphs = this.glyphTexture(); this.blank = this.picture();
+    this.glyphs = this.glyphTexture();
   }
   program(vs, fs) {
     const gl = this.gl, p = gl.createProgram();
@@ -412,14 +367,6 @@ export class Garden {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return t;
-  }
-  /** Load a picture onto the graphics card, to be seen through glass. */
-  picture(image) {
-    const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    if (image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   }
@@ -468,7 +415,7 @@ export class Garden {
       if (Math.max(head[1] + m, root[1]) < 0 || Math.min(head[1] - m, root[1]) > h || Math.max(head[0] + m, root[0]) < 0 || Math.min(head[0] - m, root[0]) > w) continue;
       const roll = f.roll - f.ox * .0035, R = rot(f.yaw + f.ox * .002, f.tilt + f.oy * .003, roll);
       const len = Math.hypot(head[0] - root[0], head[1] - root[1]), ax = [R[3], -R[4]];
-      const via = f.via?.map(p => [p[0] + f.ox * .5 - ox, p[1] + f.oy * .5 - oy]); // a stem can be led along its own path
+      const via = f.via?.map((p, i) => [p[0] + f.ox * (i ? .7 : .15) - ox, p[1] + f.oy * (i ? .7 : .15) - oy]); // a stem can be led along its own path
       const curve = via ? [root, ...via, head] : [root, [root[0] + f.bend * len * .3, root[1] + (head[1] - root[1]) * .4], [head[0] - ax[0] * len * .34, head[1] - ax[1] * len * .34 + len * .06], head];
       const tip = f.stem ? bez(curve, f.grow) : head;
       list.push({ f, head: tip, R, curve, near: head[1] + m > 0 && head[1] - m < h });
@@ -478,7 +425,7 @@ export class Garden {
     gl.uniform2f(u.uView, w, h); gl.uniform1f(u.uTime, time); gl.bindVertexArray(this.stemGrid.vao);
     gl.uniform1i(u.uKind, 0);
     for (const { f, curve } of list) if (f.stem) {
-      gl.uniform2fv(u.uP, curve.flat()); gl.uniform2f(u.uWide, f.stemWidth[0], f.stemWidth[1]); gl.uniform1f(u.uGrow, f.grow);
+      gl.uniform2fv(u.uP, curve.flat()); gl.uniform2f(u.uWide, f.stemWidth[0], f.stemWidth[1]); gl.uniform1f(u.uGrow, f.grow); gl.uniform1f(u.uInk, f.ink);
       gl.uniform1f(u.uDense, .95 * f.stem); gl.uniform3fv(u.uTint, f.stemTint);
       gl.drawElements(gl.TRIANGLES, this.stemGrid.n, gl.UNSIGNED_SHORT, 0);
     }
@@ -517,17 +464,13 @@ export class Garden {
     gl.useProgram(this.print.p); u = this.print.u; gl.bindVertexArray(this.empty);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.glyphs); gl.uniform1i(u.uGlyphs, 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.film); gl.uniform1i(u.uFilm, 0);
-    const bands = this.bands.slice(0, BANDS); while (bands.length < BANDS) bands.push({ y: 1e9, mode: 0, alt: 0 });
+    const bands = this.bands.slice(0, BANDS); while (bands.length < BANDS) bands.push({ y: 1e9, mode: 0 });
     gl.generateMipmap(gl.TEXTURE_2D);
-    const D = this.dpr, panes = this.panes.slice(0, PANES), flat = (list, n, size) => { const a = new Float32Array(n * size); list.forEach((v, i) => a.set(v.map(x => x * D), i * size)); return a; };
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.pic?.texture ?? this.blank); gl.uniform1i(u.uPic, 2);
-    gl.uniform1i(u.uPanes, panes.length); gl.uniform4fv(u.uPane, flat(panes.map(p => p.box), PANES, 4)); gl.uniform4fv(u.uPaneLook, flat(panes.map(p => p.look), PANES, 4));
-    gl.uniform3fv(u.uTrail, Array.from({ length: TRAIL }, (_, i) => { const t = this.trail[i]; return t ? [t[0] * D, (t[1] - sy) * D, t[2]] : [0, 0, 0]; }).flat());
-    gl.uniform1f(u.uFade, Math.max(1, this.fade) * D); gl.uniform3f(u.uDrop, ...this.drop.map(v => v * D));
-    if (this.pic) { gl.uniform4f(u.uPicBox, ...this.pic.box.map(v => v * D)); gl.uniform4f(u.uPicLook, this.pic.shape, this.pic.open, this.pic.on, this.pic.corner * D); } else gl.uniform4f(u.uPicLook, 1, 0, 0, 0);
+    const panes = this.panes.slice(0, PANES), boxes = new Float32Array(PANES * 4); panes.forEach((b, i) => boxes.set(b.map(v => v * this.dpr), i * 4));
+    gl.uniform1i(u.uPanes, panes.length); gl.uniform4fv(u.uPane, boxes); gl.uniform1f(u.uFade, Math.max(1, this.fade) * this.dpr);
     gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, this.dpr); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uGlyphN, GLYPHS.length);
     gl.uniform1fv(u.uBandY, bands.map(b => (b.y - sy) * this.dpr));
-    gl.uniform1iv(u.uBandMode, bands.map(b => b.mode)); gl.uniform1iv(u.uBandAlt, bands.map(b => b.alt));
+    gl.uniform1iv(u.uBandMode, bands.map(b => b.mode));
     gl.uniform1fv(u.uBandFilm, bands.map(b => +!!b.film));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

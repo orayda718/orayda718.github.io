@@ -1,4 +1,4 @@
-import { Garden, SPECIES, PRINT, TINT, GLASS, clamp, ease, random } from './garden.js';
+import { Garden, SPECIES, PRINT, TINT, clamp, ease, random } from './garden.js';
 import INK from './ink.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -14,10 +14,10 @@ let garden;
 try { garden = new Garden($('#garden')); } catch (e) { console.info('Showing the page without flowers:', e.message); }
 if (garden) start();
 
-/* ---------- the name writes itself, then its tendrils and leaves grow ----- */
+/* ---------- the name writes itself, letter by letter --------------------- */
 
 function writeName() {
-  const name = $('.name'), paths = $$('.word > path'), leaves = $$('.leaves path'), NS = 'http://www.w3.org/2000/svg';
+  const name = $('.name'), paths = $$('.word path'), NS = 'http://www.w3.org/2000/svg';
   if (calm || scrollY > innerHeight || !Element.prototype.animate) { name.classList.add('is-ready'); return; }
   const make = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent.append(el); return el; };
   let start = 150;
@@ -34,9 +34,8 @@ function writeName() {
     }
     path.setAttribute('mask', `url(#ink-${i})`);
     setTimeout(() => { path.removeAttribute('mask'); mask.remove(); }, start + time + 150);
-    start += i === 0 || i === 6 ? time * .55 : 120;
+    start += i === 0 || i === 7 ? time * .55 : 120; // the two capitals take longer
   });
-  leaves.forEach((leaf, i) => leaf.animate([{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'none' }], { duration: 900, delay: start + i * 110, fill: 'backwards', easing: 'cubic-bezier(.2, .8, .2, 1.2)' }));
   name.classList.add('is-ready');
 }
 
@@ -59,13 +58,14 @@ function pictures() {
       track.replaceChildren(...shots = $$('figure', set).map(f => { const c = f.cloneNode(true); $('img', c).loading = 'eager'; $('img', c).draggable = false; return c; }));
       const from = door.getBoundingClientRect(); box.showModal(); track.scrollLeft = 0; root.classList.add('viewing'); state.open = true;
       void box.offsetWidth; box.classList.add('is-out'); track.focus({ preventScroll: true }); count();
-      // The first picture grows out of the place where it stood behind the glass.
+      // The first picture grows out of the button.
       const img = $('img', shots[0]), to = img.getBoundingClientRect();
-      if (!calm && from.height > 100) img.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, transformOrigin: '0 0', opacity: .4 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.2, .75, .15, 1)' });
+      if (!calm) img.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, transformOrigin: '0 0', opacity: 0 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.2, .75, .15, 1)' });
     });
   });
   $('[data-do=close]', box).addEventListener('click', close); back.addEventListener('click', () => go(at - 1)); next.addEventListener('click', () => go(at + 1));
-  track.addEventListener('scroll', count, { passive: true }); addEventListener('resize', () => box.open && count());
+  track.addEventListener('scroll', count, { passive: true }); track.addEventListener('load', count, true); // pictures get their width once they load
+  addEventListener('resize', () => box.open && count());
   box.addEventListener('keydown', e => { const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (step) { e.preventDefault(); go(at + step); } });
   box.addEventListener('cancel', e => { e.preventDefault(); close(); });
   box.addEventListener('close', () => { box.classList.remove('is-out'); root.classList.remove('viewing'); state.open = false; });
@@ -102,9 +102,7 @@ function start() {
   document.documentElement.classList.add('live');
   let clock = 0, last = 0, dirty = true, slow = 0, frames = 0;
   const work = $('#work'), about = $('#about'), hero = $('#top'), contact = $('#contact'), stage = $('.stage');
-  const projects = $$('.project').map(el => ({ el, kind: el.dataset.flower, species: SPECIES[el.dataset.flower], print: PRINT[el.dataset.print], tint: TINT[el.dataset.tint], dense: +el.dataset.dense || 1, title: $('h3', el).textContent, door: $('summary', el), pic: null }));
-  // Each project's first picture is seen through glass, so the graphics card needs a copy.
-  const load = async p => { if (!p.door || p.pic) return; p.pic = {}; try { const img = new Image(); img.src = $('img', p.door.parentNode).src; await img.decode(); p.pic = { texture: garden.picture(img), shape: img.naturalWidth / img.naturalHeight }; dirty = true; } catch { p.pic = null; } };
+  const projects = $$('.project').map(el => ({ el, kind: el.dataset.flower, species: SPECIES[el.dataset.flower], print: PRINT[el.dataset.print], tint: TINT[el.dataset.tint], dense: +el.dataset.dense || 1, title: $('h3', el).textContent }));
   work.style.height = `${projects.length * 95 + 5}svh`;
 
   const index = $('.index');
@@ -114,15 +112,14 @@ function start() {
     li.append(b); index.append(li); p.button = b;
   });
 
+  // The first two flowers grow out of the last stroke of each word in the name.
   const heroFlowers = [
-    garden.add({ species: SPECIES.poppy, tint: TINT.rose, seed: .13, tilt: .72, roll: -.16, dense: .82, delay: .2, leaves: [] }),
-    garden.add({ species: SPECIES.lily, tint: TINT.wine, seed: .47, tilt: .86, roll: .24, dense: .74, delay: .6, leaves: [{ t: .34, size: .7, roll: -.8 }] }),
-    garden.add({ species: SPECIES.anemone, tint: TINT.mauve, seed: .3, tilt: .98, roll: -.5, dense: .62, delay: .9, leaves: [{ t: .62, size: .6, roll: .5 }] }),
-    garden.add({ species: SPECIES.poppy, tint: TINT.mauve, seed: .82, tilt: .5, roll: .3, dense: .8, delay: .75, leaves: [] }),
-    garden.add({ species: SPECIES.tulip, tint: TINT.rose, seed: .64, tilt: .3, roll: -.32, dense: .78, delay: 1.1, leaves: [{ t: .45, size: .9, roll: -.9 }] }),
+    garden.add({ species: SPECIES.poppy, tint: TINT.rose, seed: .13, tilt: .72, roll: -.16, dense: .82, delay: 1.4, ink: 1, stemTint: TINT.smoke }),
+    garden.add({ species: SPECIES.lily, tint: TINT.wine, seed: .47, tilt: .86, roll: .24, dense: .74, delay: 2.4, ink: 1, stemTint: TINT.smoke }),
+    garden.add({ species: SPECIES.poppy, tint: TINT.mauve, seed: .82, tilt: .5, roll: .3, dense: .8, delay: .2 }),
+    garden.add({ species: SPECIES.tulip, tint: TINT.rose, seed: .64, tilt: .3, roll: -.32, dense: .78, delay: .9, leaves: [{ t: .45, size: .9, roll: -.9 }] }),
   ];
-  const leaves = heroFlowers.map(f => f.leaves);
-  const grass = Array.from({ length: 5 }, (_, i) => garden.add({ species: { layers: [], stamens: [] }, stemWidth: [1.1, .25], stem: .7, seed: i / 5, delay: .2 + i * .1, sway: 1.8, bend: (i % 2 ? 1 : -1) * .5, name: '' }));
+  const grass = Array.from({ length: 3 }, (_, i) => garden.add({ species: { layers: [], stamens: [] }, stemWidth: [1.1, .25], stem: .7, seed: i / 5, delay: .2 + i * .1, sway: 1.8, bend: (i % 2 ? 1 : -1) * .5, name: '' }));
 
   // The one big flower of the project section.
   const star = garden.add({ species: projects[0].species, tint: projects[0].tint, fixed: true, stemTint: TINT.pearl, stemWidth: [8, 5], bloom: 0, grow: 0, seed: .3, leaves: [{ t: .24, size: .55, roll: .85, dense: .7 }, { t: .45, size: .42, roll: -.8, dense: .7 }] });
@@ -141,7 +138,7 @@ function start() {
   for (const f of closing) { f.bloom = f.grow = 0; f.stemWidth = [4.6, 2.4]; }
   const fly = { on: true, x: innerWidth + 80, y: innerHeight * .4, scale: 34, flap: .4, dir: .3, tint: TINT.wine, vx: 0, vy: 0, rest: 0 }; garden.wings.push(fly);
 
-  const letters = $$('.word > path').map(el => ({ el, w: 0, x: 0, y: 0 }));
+  const letters = $$('.word path').map(el => ({ el, w: 0, x: 0, y: 0 }));
   let W, H, small, name = {}, tops = {}, fade = 0;
   const step = () => (work.offsetHeight - H) / projects.length;
 
@@ -154,37 +151,38 @@ function start() {
     garden.fade = fade = $('.melt').offsetHeight;
     const n = $('.name').getBoundingClientRect(); name = { top: n.top + sy, left: n.left, right: n.right, edge: parseFloat(getComputedStyle($('.bar')).paddingLeft) };
 
-    // The hero flowers fill the page and arch over the name. No stem crosses it.
-    const F = tops.hero, U = small ? Math.min(W * .86, name.top * .7) : Math.min(W * .56, F * .98);
+    // The two big flowers bloom from the end of each word. The others stand behind them, clear of the name.
+    const F = tops.hero, ends = $$('.word > g').map((g, i) => { const m = g.getScreenCTM(), [x, y] = [[3761, -148], [4985, 1021]][i]; return [m.a * x + m.e, m.d * y + m.f + sy, m.a]; });
+    const U = small ? Math.min(W * .9, name.top * .8) : Math.min(W * .56, F * .98), pen = ends[0][2] * 12.5;
     const X = small ? x => x * W : x => W - (1 - x) * Math.max(W * .62, F) / .62; // keep the bouquet together on very wide or tall windows
     const Y = small ? y => y * name.top / .56 : y => y * F;
-    // x, y, size, where the stem starts, and the two points that lead it
+    // x, y, size, then the points that lead the stem: from the pen, or from the ground and up
     const places = small
-      ? [[.6, .3, .4, [1.02, .72], [.96, .56], [.72, .52]], [.87, .47, .3, [1.12, .74], [1.06, .7], [.93, .66]], [.2, .19, .24, [1.12, .4], [.92, .16], [.42, .02]], [.94, .2, .22, [1.2, .5], [1.12, .44], [1.0, .32]], [.31, .43, .2, [1.12, .56], [.84, .5], [.42, .56]]]
-      : [[.64, .36, .4, [.755, 1.32], [.79, .84], [.7, .66]], [.885, .585, .33, [.86, 1.32], [.84, .96], [.88, .8]], [.35, .225, .24, [.735, 1.32], [.72, .5], [.5, .05]], [.9, .16, .24, [.95, 1.32], [1.02, .7], [.95, .36]], [.985, .83, .2, [.93, 1.32], [.95, 1.05], [.97, .98]]];
-    heroFlowers.forEach((f, i) => { const [x, y, k, ...stem] = places[i]; f.x = X(x); f.y = Y(y); f.scale = U * k; const [r, ...via] = stem.map(p => [X(p[0]), Y(p[1])]); f.root = r; f.via = via; f.leaves = small ? [] : leaves[i];
-      if (!small && i === 2) f.x = Math.max(f.x, $('.bar nav').offsetWidth + name.edge + f.scale * .95); // clear of the menu
-      f.stemWidth = small ? [2.6, 1.5] : [4.6, 2.3]; });
-    grass.forEach((g, i) => { const r = random(i * 77 + 5); g.x = X(.6 + .4 * r()); g.y = Y(small ? .2 + .3 * r() : .3 + .45 * r()); g.root = small ? [W * 1.05, Y(.5 + .3 * r())] : [X(.76 + .2 * r()), F * 1.3]; });
+      ? [[.4, .3, .46, [.3, -.5]], [.86, .43, .36, [.2, -.3]], [1, .17, .25, [1.24, .5], [1.2, .44], [1.08, .34]], [1.2, .5, .1, [1.3, .8], [1.2, .7], [1.2, .6]]]
+      : [[.6, .27, .47, [.4, -.33]], [.875, .47, .4, [.42, -.35]], [.88, .1, .27, [.98, 1.32], [1.04, .7], [.95, .36]], [.985, .87, .24, [.93, 1.32], [.95, 1.1], [.97, 1.02]]];
+    heroFlowers.forEach((f, i) => { const [x, y, k, ...stem] = places[i]; f.x = X(x); f.y = Y(y); f.scale = U * k;
+      if (f.ink) { const [ex, ey] = ends[i], d = Math.hypot(f.x - ex, f.y - ey), [ax, ay] = stem[0]; f.root = [ex, ey]; f.via = [[ex + d * ax, ey + d * ay], [f.x - Math.sin(f.roll) * d * .45, f.y + d * .45]]; f.stemWidth = [pen, pen * 1.7]; }
+      else { const [r, ...via] = stem.map(p => [X(p[0]), Y(p[1])]); f.root = r; f.via = via; f.stemWidth = small ? [2.6, 1.5] : [4.6, 2.3]; } });
+    grass.forEach((g, i) => { const r = random(i * 77 + 5); g.x = X(.9 + .12 * r()); g.y = Y(small ? .2 + .3 * r() : .55 + .3 * r()); g.root = small ? [W * 1.05, Y(.5 + .3 * r())] : [X(.88 + .1 * r()), F * 1.3]; });
 
     const L = small ? Math.min(W * .48, H * .26) : Math.min(W * .21, H * .4), foot = tops.contact + contact.offsetHeight;
-    (small ? [[.26, .17, 1, .3], [.8, .29, 1, .7], [.1, .98, .7, .3], [.9, .87, .5, .8]] : [[.71, .34, 1, .66], [.9, .6, .92, .8], [.47, .2, .62, .62], [.6, .74, .55, .58]])
-      .forEach(([x, y, k, r], i) => { const f = closing[i]; f.scale = L * k; f.x = W * x; f.y = tops.contact + contact.offsetHeight * y; f.root = [W * r, foot + fade * .8]; });
+    (small ? [[.27, .16, 1], [.82, .3, .95], [1.3, .3, .5], [1.4, .3, .4]] : [[.71, .34, 1, .66], [.9, .6, .92, .8], [.47, .2, .62, .62], [.985, .93, .55, .95]])
+      .forEach(([x, y, k, r], i) => { const f = closing[i]; f.scale = L * k; f.x = W * x; f.y = tops.contact + contact.offsetHeight * y; f.root = small ? [W * 1.12, tops.contact + contact.offsetHeight * (y + .3)] : [W * r, foot + fade * .8]; });
     letters.forEach(l => { const b = l.el.getBoundingClientRect(); l.x = b.left + b.width / 2; l.y = b.top + b.height / 2 + sy; });
     dirty = true;
   }
 
   /* ---- projects: the flower closes, changes species, and opens again ---- */
-  let shut = 0, door = 1, hold = 0, current = -1, target = -1, swapAt = 0, starBloom = 0, look = projects[0].print;
+  let current = -1, target = -1, swapAt = 0, starBloom = 0, look = projects[0].print;
   function choose(i, now) {
     if (i === target) return; target = i; swapAt = now + (current < 0 || calm ? 0 : .42);
     if (current >= 0) projects[current].el.classList.remove('is-in');
   }
   function swap() {
     projects.forEach((p, i) => { p.el.classList.toggle('is-on', i === target); p.el.inert = i !== target; if (i === target) p.button.setAttribute('aria-current', 'true'); else p.button.removeAttribute('aria-current'); });
-    const p = projects[target]; current = target; look = p.print; 
+    const p = projects[target]; current = target; look = p.print;
     Object.assign(star, { species: p.species, tint: p.tint, dense: p.dense, seed: .3 + target * .13, tilt: TILT[p.kind], roll: target % 2 ? -.12 : .1 });
-    void p.el.offsetWidth; p.el.classList.add('is-in'); shut = -.55; load(p); load(projects[target + 1] ?? p);
+    void p.el.offsetWidth; p.el.classList.add('is-in');
   }
   function updateStar(dt, now) {
     const y = scrollY, inWork = y + H * .55 > tops.work && y + H * .45 < tops.about;
@@ -192,31 +190,20 @@ function start() {
     if (inWork) choose(clamp(Math.floor((y - tops.work) / step()), 0, projects.length - 1), now);
     if (target !== current && now >= swapAt) swap();
     if (!star.visible) return;
-    const pane = W > 600 ? .56 : .38, top = stage.getBoundingClientRect().top, p = projects[current]?.kind, up = star.tilt < .5, goal = !inWork || target !== current ? 0 : 1, k = r => calm ? 1 : 1 - Math.exp(-dt * r);
-    starBloom += (goal - starBloom) * k(goal ? 2.1 : 8); star.bloom = starBloom; star.grow += ((inWork ? 1 : 0) - star.grow) * k(2.6);
-    star.scale = (small ? Math.min(W * .46, H * pane * .62) : Math.min(W * .23, H * .4)) * (up ? .86 : p === 'lily' ? .92 : 1);
-    star.x = W * (small ? .62 : .765); star.y = top + (small ? 67 + H * pane * .5 : H * .45) + (up ? star.scale * .5 : 0); star.root = small ? [W * 1.1, top + 67 + H * pane * 1.35] : [W * 1.04, top + H * .98];
+    const top = stage.getBoundingClientRect().top, p = projects[current]?.kind, up = star.tilt < .5, goal = !inWork || target !== current || viewer.open ? 0 : 1, k = r => calm ? 1 : 1 - Math.exp(-dt * r);
+    starBloom += (goal - starBloom) * k(goal ? 2.1 : viewer.open ? 4 : 8); star.bloom = starBloom; star.grow += ((inWork ? 1 : 0) - star.grow) * k(2.6);
+    star.scale = (small ? Math.min(W * .46, H * .235) : Math.min(W * .26, H * .45)) * (up ? .86 : p === 'lily' ? .92 : 1);
+    star.x = W * (small ? .54 : .67); star.y = top + H * (small ? .305 : .45) + (up ? star.scale * .5 : 0); star.root = small ? [W * 1.06, top + H * .56] : [W * .72, top + H + 8];
     star.yaw = calm ? 0 : clamp((y - tops.work) / step(), 0, projects.length) % 1 * .7;
   }
 
-  /* ---- the project's picture: it shows for a moment, then a glass door slides over it ---- */
-  function updateDoor(dt) {
-    const p = projects[current]; garden.pic = null; if (!star.visible || !p?.door) return;
-    const r = p.door.getBoundingClientRect(), ready = p.pic?.texture, k = n => calm ? 1 : 1 - Math.exp(-dt * n);
-    hold += ((ready && target === current ? 1 : 0) - hold) * k(5); if (ready && hold > .5) shut = Math.min(1, shut + dt / 1.15);
-    const near = p.door.matches(':hover, :focus-visible'), want = near ? .8 : .3;
-    door += (want - door) * k(6); const first = calm ? 0 : 1 - ease(shut);
-    if (ready) garden.pic = { ...p.pic, box: [r.left, r.top, r.width, r.height], open: Math.max(first, door), on: hold, corner: 18 };
-  }
-
-  /* ---- glass on the page: the shader bends and blurs the flowers behind it ---- */
-  const glass = $$('[data-glass]').map(el => ({ el, look: GLASS[el.dataset.glass], round: el.dataset.glass === 'pill' ? .5 : 0, project: el.closest('.project') }));
+  /* ---- glass buttons: the shader blurs and bends the flowers behind them ---- */
+  const glass = $$('[data-glass]').map(el => ({ el, project: el.closest('.project') }));
   function updateGlass() {
     garden.panes = [];
     for (const g of glass) {
       if (g.project && !g.project.classList.contains('is-on')) continue;
-      const r = g.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || !r.width) continue;
-      const [blur, rib, rim] = g.look; garden.panes.push({ box: [r.left, r.top, r.width, r.height], look: [g.round ? r.height * g.round : g.corner ??= parseFloat(getComputedStyle(g.el).borderTopLeftRadius) || 0, small ? blur * .7 : blur, rib, rim] });
+      const r = g.el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < H) garden.panes.push([r.left, r.top, r.width, r.height]);
     }
   }
 
@@ -233,14 +220,13 @@ function start() {
   }
 
   /* ---- pointer ---- */
-  const drop = $('#drop'), word = $('span', drop), mouse = { x: -999, y: -999, vx: 0, vy: 0, seen: false, over: null }, bead = { x: 0, y: 0, r: 0 };
+  const drop = $('#drop'), mouse = { x: -999, y: -999, vx: 0, vy: 0, seen: false, over: null }, bead = { x: 0, y: 0, r: 0, sx: 0, sy: 0 };
   if (fine && !calm) document.documentElement.classList.add('has-drop');
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
-    if (mouse.seen) { mouse.vx += e.clientX - mouse.x; mouse.vy += e.clientY - mouse.y; } else { bead.x = e.clientX; bead.y = e.clientY; bead.r = 0; }
+    if (mouse.seen) { mouse.vx += e.clientX - mouse.x; mouse.vy += e.clientY - mouse.y; } else { bead.x = e.clientX; bead.y = e.clientY; }
     mouse.x = e.clientX; mouse.y = e.clientY; mouse.over = e.target; mouse.seen = true; dirty = true;
   }, { passive: true });
-  addEventListener('pointermove', e => wipe(e.clientX, e.clientY), { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { mouse.seen = false; dirty = true; });
   addEventListener('click', e => {
     if (e.target.closest('a,button,summary,dialog')) return;
@@ -253,36 +239,19 @@ function start() {
     for (const f of shown) if (f.visible && f.bloom > .4) { const [a, b] = screen(f), d = Math.hypot(a - x, b - y) / (f.scale * reach); if (d < 1 && d < bd) { bd = d; best = f; } }
     return best;
   }
-  // The pointer wipes the fog off frosted glass, on any screen. It comes back in a few seconds.
-  const trail = []; garden.trail = [];
-  function wipe(x, y) { if (calm) return; const l = trail[0], p = [x, y + scrollY]; if (l && Math.hypot(l[0] - p[0], l[1] - p[1]) < 20) { l[2] = clock; return; } trail.unshift([...p, clock]); if (trail.length > 24) trail.pop(); }
 
-  // A drop of glass follows the pointer. It grows over flowers and pictures, and shrinks to a bead over text and buttons.
+  // The pointer is a small bead of glass. It stretches as it moves, and opens into a ring over things you can click.
   function updateDrop(dt) {
-    garden.trail = trail.map(([x, y, t]) => [x, y, clamp(1.35 - (clock - t) / 3.2)]).filter(p => p[2] > 0);
-    let x = mouse.x, y = mouse.y, r = 0, text = '', kind = '';
-    if (fine) {
-      if (mouse.seen && !calm) {
-        const el = mouse.over?.isConnected ? document.elementFromPoint(x, y) : null, press = el?.closest('a,button,summary .button'), f = !press && nearest(x, y, .95);
-        const door = !press && el?.closest('summary');
-        r = viewer.open ? 13 : press ? 9 : door ? 62 : el?.closest('.glass, .hero, .contact') && inFrost(x, y) ? 58 : f ? clamp(f.scale * .42, 52, 104) : 13;
-        if (door) text = 'Open'; if (press) kind = 'is-small';
-      }
-    } else if (!calm) {
-      // On touch there is no pointer, so the drop rolls over the flowers by itself.
-      const vis = shown.filter(q => { const [a, b] = screen(q); return q !== star && q.visible && q.bloom > .7 && b > 60 && b < H - 60 && a > 40 && a < W - 40 && !inFrost(a, b, 90); });
-      if (vis.length) { const f = vis[Math.floor(clock / 3.6) % vis.length], [a, b] = screen(f), s = f.scale; x = a + Math.sin(clock * .8) * s * .3; y = b + Math.cos(clock * .63) * s * .28; r = clamp(s * .4, 30, 58); }
-    }
-    const k = n => 1 - Math.exp(-dt * n); if (r && bead.r < 1) { bead.x = x; bead.y = y; }
-    if (r) { bead.x += (x - bead.x) * k(fine ? 26 : 5); bead.y += (y - bead.y) * k(fine ? 26 : 5); } bead.r += (r - bead.r) * k(12);
-    drop.className = `drop ${bead.r > .8 ? 'is-on' : ''} ${bead.r > 26 ? 'is-lens' : ''} ${kind} ${text ? 'has-word' : ''} ${onFilm(bead.y) ? 'on-film' : ''}`;
-    drop.style.transform = `translate(${(bead.x - bead.r).toFixed(1)}px,${(bead.y - bead.r).toFixed(1)}px)`; drop.style.width = drop.style.height = `${(bead.r * 2).toFixed(1)}px`;
-    drop.style.setProperty('--dx', `${(x - bead.x).toFixed(1)}px`); drop.style.setProperty('--dy', `${(y - bead.y).toFixed(1)}px`);
-    if (word.textContent !== text && (text || bead.r < 40)) word.textContent = text; word.style.opacity = text ? 1 : 0;
-    garden.drop = bead.r > 26 && !viewer.open ? [bead.x, bead.y, bead.r] : [0, 0, 0];
+    if (!fine || calm) return;
+    const press = mouse.over?.isConnected && mouse.over.closest('a,button,summary'), k = n => 1 - Math.exp(-dt * n);
+    bead.sx += ((mouse.x - bead.x) / dt - bead.sx) * k(14); bead.sy += ((mouse.y - bead.y) / dt - bead.sy) * k(14); bead.x = mouse.x; bead.y = mouse.y;
+    bead.r += ((mouse.seen ? press ? 13 : 7 : 0) - bead.r) * k(16);
+    const pull = Math.min(.45, Math.hypot(bead.sx, bead.sy) / 3600), turn = Math.atan2(bead.sy, bead.sx).toFixed(3);
+    drop.className = `drop ${bead.r > .8 ? 'is-on' : ''} ${press ? 'is-ring' : ''} ${onFilm(bead.y) ? 'on-film' : ''}`;
+    drop.style.width = drop.style.height = `${(bead.r * 2).toFixed(1)}px`;
+    drop.style.transform = `translate(${bead.x}px,${bead.y}px) translate(-50%,-50%) rotate(${turn}rad) scale(${(1 + pull).toFixed(3)},${(1 - pull * .6).toFixed(3)}) rotate(${-turn}rad)`;
     const home = viewer.box.open ? viewer.box : document.body; if (drop.parentNode !== home) home.append(drop); // the dialog lies above everything else
   }
-  const inFrost = (x, y, near = 0) => garden.panes.some(({ box: [l, t, w, h], look }) => look[1] > 12 && x > l - near && x < l + w + near && y > t - near && y < t + h + near);
   const onFilm = y => { const v = y + scrollY; return viewer.open || v > tops.work - fade * .5 && v < tops.about - fade * .5 || v > tops.contact + contact.offsetHeight + fade * .5; };
 
   /* ---- butterfly: visits whichever flower is on screen ---- */
@@ -321,7 +290,7 @@ function start() {
     if (clock > 2 && !calm) { slow += dt > .026 ? 1 : 0; if (++frames === 90) { if (slow > 45 && garden.quality > 1) { garden.quality = garden.quality > 1.5 ? 1.5 : 1; garden.resize(garden.w, garden.h); } frames = slow = 0; } }
 
     const y = scrollY, t = calm ? 99 : clock;
-    for (const f of heroFlowers) { f.grow = ease((t - f.delay * .5) / 1.9); f.bloom = ease((t - f.delay - .75) / 2.6); }
+    for (const f of heroFlowers) { f.grow = ease((t - f.delay * (f.ink ? 1 : .5)) / 1.9); f.bloom = ease((t - f.delay - .75) / 2.6); }
     for (const g of grass) g.grow = ease((t - g.delay * .6) / 2.4);
     updateStar(dt, now); updateSpots(dt);
     for (const f of closing) { const g = y + H * .92 > f.y ? 1 : 0; f.grow += (g - f.grow) * (calm ? 1 : 1 - Math.exp(-dt * 2.2)); f.bloom += ((f.grow > .7 ? g : 0) - f.bloom) * (calm ? 1 : 1 - Math.exp(-dt * 1.7)); }
@@ -335,13 +304,13 @@ function start() {
     if (!calm) updateFly(dt); else fly.on = false;
     // Each part of the page develops the film as a different print.
     garden.bands = [
-      { y: -1e6, mode: PRINT.xray, alt: PRINT.halftone },
-      { y: tops.work - fade * .5, mode: look, alt: look ? PRINT.xray : PRINT.glass, film: true },
-      { y: tops.about - fade * .5, mode: PRINT.halftone, alt: PRINT.xray },
-      { y: tops.contact, mode: PRINT.xray, alt: PRINT.halftone },
-      { y: tops.contact + contact.offsetHeight + fade * .5, mode: PRINT.xray, alt: PRINT.halftone, film: true },
+      { y: -1e6, mode: PRINT.xray },
+      { y: tops.work - fade * .5, mode: look, film: true },
+      { y: tops.about - fade * .5, mode: PRINT.halftone },
+      { y: tops.contact, mode: PRINT.xray },
+      { y: tops.contact + contact.offsetHeight + fade * .5, mode: PRINT.xray, film: true },
     ];
-    updateDoor(dt); updateGlass(); updateDrop(dt); updateLetters();
+    updateGlass(); updateDrop(dt); updateLetters();
     garden.render(calm ? 1 : clock, 0, y);
   }
 
