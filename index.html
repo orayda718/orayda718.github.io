@@ -1,365 +1,211 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orayda Shagifa, computer science student</title>
+  <meta name="description" content="Orayda Shagifa is a computer science student at Western University who designs and builds websites, apps and games.">
+  <meta name="theme-color" content="#f4f2f3">
+  <link rel="canonical" href="https://orayda718.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Orayda Shagifa">
+  <meta property="og:description" content="Websites, apps and games, in a garden grown from code.">
+  <meta property="og:url" content="https://orayda718.github.io/">
+  <meta property="og:image" content="https://orayda718.github.io/assets/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@1&amp;display=swap">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=melodrama@1&amp;display=swap">
+  <link rel="stylesheet" href="css/main.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to projects</a>
+  <canvas id="garden" aria-hidden="true"></canvas>
+  <div class="lens" id="lens" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="lens-name"></span><span class="lens-look"></span></div>
+  <div class="drop" id="drop" aria-hidden="true"></div>
 
-    <!-- Title -->
-    <title>Orayda Shagifa</title>
+  <header class="bar">
+    <nav aria-label="Main">
+      <a href="#work">Projects</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
 
-    <!-- png Logo -->
-    <link rel="icon" type="image/png" href="./assets/gradientHeart.png" />
+  <main>
+    <section class="hero paper" id="top">
+      <div class="hello">
+        <h1 class="name"><span class="sr">Orayda Shagifa</span><svg class="word" viewBox="-35 -690 5060 2340" aria-hidden="true"><g><path d="M634 50Q520 50 464 1Q409 -48 409 -133Q409 -189 441 -258Q473 -327 546 -403Q584 -443 639 -482Q694 -520 758 -554Q823 -588 891 -612Q848 -619 802 -622Q757 -625 710 -625Q622 -625 529 -611Q436 -597 350 -569Q264 -541 196 -500Q128 -459 88 -404Q48 -350 48 -282Q48 -246 65 -214Q82 -181 134 -165Q153 -159 181 -154Q209 -148 225 -148Q247 -148 250 -143Q253 -140 252 -137Q250 -134 248 -133Q245 -131 236 -129Q229 -128 221 -128Q213 -127 205 -127Q189 -127 172 -129Q156 -131 140 -135Q73 -153 34 -194Q-5 -235 -5 -282Q-5 -350 37 -408Q79 -465 151 -511Q223 -557 315 -590Q407 -622 510 -640Q612 -657 712 -657Q763 -657 828 -652Q894 -647 959 -633Q1001 -644 1042 -651Q1084 -658 1123 -658Q1132 -658 1140 -658Q1149 -658 1157 -657Q1191 -655 1214 -634Q1236 -613 1236 -580Q1236 -563 1226 -536Q1216 -510 1196 -480Q1209 -450 1209 -410Q1209 -347 1182 -288Q1155 -230 1108 -178Q1062 -127 1003 -85Q944 -43 880 -13Q815 17 752 34Q688 50 634 50ZM1176 -516Q1186 -540 1186 -559Q1186 -587 1169 -602Q1152 -617 1128 -618Q1108 -619 1086 -618Q1063 -616 1039 -611Q1082 -595 1118 -572Q1153 -548 1176 -516ZM599 9Q666 9 733 -11Q800 -31 863 -65Q926 -99 980 -141Q1027 -177 1068 -219Q1108 -261 1134 -308Q1159 -356 1159 -406Q1159 -420 1156 -430Q1140 -414 1122 -398Q1103 -383 1080 -369Q1077 -367 1073 -364Q1069 -362 1066 -361H1063Q1057 -361 1056 -366Q1056 -370 1059 -379Q1062 -382 1066 -386Q1069 -389 1073 -393Q1078 -397 1083 -402Q1088 -406 1094 -410Q1105 -420 1116 -430Q1126 -439 1133 -448L1147 -466Q1128 -513 1082 -544Q1035 -576 970 -595Q815 -549 688 -456Q562 -363 485 -212Q472 -186 462 -156Q453 -125 453 -97Q453 -62 471 -34Q489 -7 534 2Q550 5 566 7Q582 9 599 9Z"/><path d="M1399 175Q1353 175 1332 152Q1311 129 1311 93Q1311 54 1330 5Q1350 -44 1382 -94Q1415 -145 1453 -188Q1448 -187 1443 -187Q1438 -187 1433 -187Q1399 -187 1376 -203Q1366 -188 1348 -170Q1330 -152 1313 -138Q1271 -103 1224 -71Q1177 -39 1131 -18Q1085 3 1045 6Q1042 6 1036 5Q1031 4 1028 1Q1024 -2 1026 -6Q1028 -9 1030 -10Q1033 -12 1037 -14Q1041 -15 1048 -16Q1082 -23 1123 -44Q1164 -66 1208 -96Q1253 -127 1294 -161Q1311 -174 1329 -190Q1347 -207 1361 -221Q1351 -237 1351 -255Q1351 -279 1364 -303Q1377 -327 1397 -348Q1417 -368 1440 -380Q1463 -393 1483 -393Q1494 -393 1498 -388Q1503 -383 1503 -377Q1503 -364 1494 -357Q1487 -351 1472 -335Q1456 -319 1438 -300Q1420 -280 1406 -262Q1391 -243 1386 -231Q1389 -226 1396 -222Q1402 -218 1418 -218Q1442 -218 1465 -228Q1488 -238 1508 -252Q1514 -255 1521 -255Q1532 -255 1542 -250Q1553 -246 1557 -241Q1558 -240 1558 -237Q1558 -227 1547 -213Q1541 -206 1534 -198Q1526 -190 1519 -182Q1491 -151 1462 -112Q1432 -74 1408 -34Q1384 5 1369 40Q1354 76 1354 102Q1354 121 1364 132Q1375 144 1401 144Q1406 144 1412 144Q1419 143 1426 142Q1451 138 1483 124Q1515 110 1547 92Q1579 73 1602 58Q1604 56 1609 56Q1616 56 1617 62V64Q1617 69 1611 75Q1609 77 1604 82Q1599 86 1591 93Q1559 121 1520 142Q1481 164 1438 171Q1428 172 1418 174Q1408 175 1399 175Z"/><path d="M1939 11Q1909 11 1884 -4Q1860 -20 1860 -61Q1860 -76 1864 -92Q1868 -109 1873 -125Q1856 -108 1831 -86Q1806 -63 1776 -42Q1747 -21 1718 -8Q1688 6 1662 6Q1630 6 1610 -17Q1596 -32 1596 -56Q1596 -85 1616 -120Q1637 -156 1672 -191Q1708 -226 1754 -255Q1799 -284 1848 -301Q1901 -320 1942 -320Q2014 -320 2014 -258Q2014 -254 2014 -248Q2013 -243 2012 -237Q2007 -217 1997 -210Q1996 -209 1992 -208Q1988 -206 1985 -210Q1982 -215 1984 -224Q1987 -235 1987 -243Q1987 -271 1956 -271Q1939 -271 1913 -264Q1887 -257 1858 -246Q1828 -234 1802 -221Q1775 -208 1757 -195Q1711 -162 1676 -122Q1642 -83 1637 -54Q1636 -51 1636 -48Q1636 -45 1636 -43Q1636 -28 1642 -23Q1649 -18 1658 -18Q1675 -18 1697 -28Q1719 -39 1738 -52Q1758 -65 1766 -72Q1797 -99 1836 -130Q1876 -162 1907 -189Q1913 -192 1922 -192Q1938 -192 1947 -185Q1951 -182 1951 -173Q1951 -161 1942 -143Q1926 -109 1915 -82Q1904 -56 1904 -39Q1904 -14 1932 -14Q1954 -14 2003 -31Q2054 -50 2106 -84Q2159 -118 2201 -153Q2206 -158 2211 -161Q2216 -164 2220 -168Q2225 -171 2230 -175Q2234 -179 2240 -183Q2246 -185 2248 -185Q2255 -185 2255 -178Q2255 -172 2250 -167Q2244 -159 2221 -138Q2198 -117 2164 -91Q2131 -65 2092 -41Q2052 -17 2012 -3Q1997 2 1978 6Q1958 11 1939 11Z"/><path d="M1909 495Q1879 495 1852 485Q1824 475 1806 456Q1788 437 1788 410Q1788 350 1827 302Q1866 255 1921 219Q1948 200 1978 184Q2007 168 2036 154Q2065 140 2091 128Q2117 117 2139 107Q2162 97 2197 84Q2232 71 2272 58Q2312 44 2352 32Q2391 19 2423 10Q2438 -19 2450 -58Q2461 -96 2461 -125Q2461 -147 2454 -157Q2435 -138 2420 -122Q2406 -107 2391 -92Q2376 -78 2354 -59Q2323 -32 2290 -12Q2257 9 2228 9Q2199 9 2181 -15Q2170 -30 2170 -51Q2170 -84 2194 -122Q2218 -159 2252 -192Q2254 -195 2262 -204Q2270 -213 2279 -223Q2288 -233 2293 -237Q2294 -242 2298 -250Q2301 -257 2308 -264Q2314 -271 2322 -276Q2331 -282 2339 -282Q2345 -282 2349 -279Q2358 -275 2366 -268Q2373 -262 2373 -254Q2373 -245 2363 -235L2342 -215Q2316 -190 2285 -158Q2254 -125 2232 -95Q2209 -65 2207 -47Q2206 -44 2206 -41Q2206 -38 2206 -35Q2206 -21 2212 -16Q2217 -11 2223 -11Q2238 -11 2258 -23Q2279 -35 2298 -50Q2316 -64 2324 -71Q2353 -97 2381 -124Q2409 -150 2436 -175Q2436 -184 2445 -192Q2454 -199 2473 -199Q2495 -199 2506 -180Q2518 -161 2518 -132Q2518 -109 2511 -80Q2504 -50 2489 -16Q2559 -47 2619 -81Q2679 -115 2732 -164Q2738 -169 2746 -178Q2755 -187 2763 -195Q2773 -204 2782 -210Q2790 -216 2793 -215Q2798 -213 2798 -207Q2798 -203 2793 -195Q2789 -188 2780 -178Q2771 -168 2757 -153Q2702 -98 2634 -58Q2566 -17 2471 21Q2422 117 2356 203Q2289 289 2214 354Q2138 420 2060 458Q1982 495 1909 495ZM1891 463Q1933 463 1989 442Q2045 422 2104 386Q2162 350 2210 302Q2231 281 2260 247Q2289 213 2318 176Q2348 138 2372 103Q2397 68 2409 45Q2335 63 2254 94Q2173 124 2096 162Q2020 201 1958 244Q1896 287 1860 330Q1823 373 1823 413Q1823 438 1842 450Q1860 463 1891 463Z"/><path d="M3007 142Q2960 142 2940 107Q2921 72 2921 23Q2921 -12 2929 -50Q2937 -89 2950 -126Q2933 -108 2908 -86Q2883 -63 2854 -42Q2824 -20 2794 -6Q2765 8 2739 8Q2708 8 2687 -15Q2673 -30 2673 -54Q2673 -83 2693 -118Q2713 -153 2745 -187Q2777 -221 2814 -247Q2851 -273 2885 -284Q2920 -296 2943 -296Q2969 -296 2984 -286Q2998 -277 3006 -264Q3014 -251 3018 -240Q3037 -267 3057 -297Q3077 -327 3099 -357Q3131 -403 3167 -446Q3203 -489 3240 -523Q3257 -538 3272 -538Q3280 -538 3287 -533Q3302 -522 3314 -508Q3326 -493 3326 -480Q3326 -476 3323 -471Q3317 -462 3312 -462Q3308 -463 3306 -465Q3305 -467 3304 -470Q3303 -474 3302 -477Q3301 -485 3293 -485Q3284 -485 3272 -476Q3260 -468 3256 -465Q3235 -448 3207 -417Q3179 -386 3151 -350Q3123 -314 3101 -282Q3048 -206 3017 -141Q2986 -76 2972 -2Q2970 11 2968 23Q2967 35 2967 46Q2967 77 2978 95Q2989 113 3012 113Q3025 113 3040 109Q3057 103 3077 88Q3097 74 3116 57Q3136 40 3149 25Q3152 22 3156 22Q3161 22 3162 26Q3165 33 3162 38Q3161 40 3158 44Q3155 49 3151 54Q3134 80 3110 101Q3086 122 3056 133Q3029 142 3007 142ZM2720 -48Q2720 -32 2726 -26Q2733 -21 2743 -21Q2759 -21 2779 -30Q2799 -40 2817 -52Q2835 -65 2843 -72Q2874 -98 2914 -130Q2953 -162 2984 -190Q2989 -198 2995 -206Q3001 -214 3007 -223Q3006 -223 3005 -222Q3004 -222 3003 -222Q2993 -222 2993 -232Q2993 -233 2988 -242Q2984 -251 2959 -251Q2936 -251 2906 -238Q2875 -225 2844 -204Q2813 -182 2786 -156Q2759 -130 2742 -104Q2724 -79 2721 -59Q2720 -56 2720 -53Q2720 -50 2720 -48Z"/><path d="M3469 11Q3439 11 3414 -4Q3390 -20 3390 -61Q3390 -76 3394 -92Q3398 -109 3403 -125Q3386 -108 3361 -86Q3336 -63 3306 -42Q3277 -21 3248 -8Q3218 6 3192 6Q3160 6 3140 -17Q3126 -32 3126 -56Q3126 -85 3146 -120Q3167 -156 3202 -191Q3238 -226 3284 -255Q3329 -284 3378 -301Q3431 -320 3472 -320Q3544 -320 3544 -258Q3544 -254 3544 -248Q3543 -243 3542 -237Q3537 -217 3527 -210Q3526 -209 3522 -208Q3518 -206 3515 -210Q3512 -215 3514 -224Q3517 -235 3517 -243Q3517 -271 3486 -271Q3469 -271 3443 -264Q3417 -257 3388 -246Q3358 -234 3332 -221Q3305 -208 3287 -195Q3241 -162 3206 -122Q3172 -83 3167 -54Q3166 -51 3166 -48Q3166 -45 3166 -43Q3166 -28 3172 -23Q3179 -18 3188 -18Q3205 -18 3227 -28Q3249 -39 3268 -52Q3288 -65 3296 -72Q3327 -99 3366 -130Q3406 -162 3437 -189Q3443 -192 3452 -192Q3468 -192 3477 -185Q3481 -182 3481 -173Q3481 -161 3472 -143Q3456 -109 3445 -82Q3434 -56 3434 -39Q3434 -14 3462 -14Q3484 -14 3533 -31Q3584 -50 3636 -84Q3689 -118 3731 -153Q3736 -158 3741 -161Q3746 -164 3750 -168Q3755 -171 3760 -175Q3764 -179 3770 -183Q3776 -185 3778 -185Q3785 -185 3785 -178Q3785 -172 3780 -167Q3774 -159 3751 -138Q3728 -117 3694 -91Q3661 -65 3622 -41Q3582 -17 3542 -3Q3527 2 3508 6Q3488 11 3469 11Z"/><path d="M247 -132 L257 -133 L267 -135 L276 -138 L285 -140 L294 -144 L302 -148 L310 -152 L318 -156 L325 -161 L332 -166 L338 -172 L344 -178 L349 -184 L353 -190 L357 -197 L361 -204 L364 -211 L366 -218 L367 -225 L368 -233 L368 -241 L367 -248 L366 -256 L363 -264 L360 -271 L356 -279 L351 -286 L346 -292 L340 -298 L334 -303 L327 -307 L320 -311 L313 -313 L306 -315 L298 -317 L291 -317 L284 -318 L276 -317 L269 -316 L262 -314 L255 -312 L249 -309 L243 -305 L237 -301 L232 -296 L227 -291 L223 -285 L220 -279 L218 -272 L216 -265 L216 -257 L216 -249 L217 -244 L219 -239 L221 -234 L223 -229 L226 -226 L229 -222 L232 -219 L236 -217 L240 -214 L244 -213 L248 -211 L252 -211 L256 -210 L260 -210 L264 -211 L268 -212 L272 -213 L276 -215 L279 -217 L282 -219 L285 -222 L288 -226 L290 -229 L292 -233 L293 -238 L294 -242 L286 -244 L285 -240 L284 -236 L283 -233 L281 -231 L279 -228 L277 -226 L274 -225 L271 -223 L269 -222 L266 -221 L263 -221 L260 -220 L257 -220 L254 -221 L251 -222 L248 -223 L245 -224 L242 -226 L239 -228 L237 -230 L235 -232 L233 -235 L231 -239 L230 -242 L229 -246 L228 -251 L228 -257 L228 -263 L229 -269 L231 -274 L234 -279 L237 -284 L241 -288 L245 -291 L249 -295 L255 -297 L260 -300 L266 -302 L272 -303 L278 -304 L284 -304 L290 -304 L296 -303 L303 -302 L309 -300 L315 -298 L320 -295 L326 -291 L331 -287 L336 -283 L340 -277 L344 -271 L347 -265 L350 -259 L351 -252 L353 -246 L353 -240 L353 -234 L352 -228 L351 -222 L349 -216 L347 -210 L344 -205 L340 -199 L336 -194 L332 -188 L327 -183 L321 -179 L316 -174 L309 -170 L302 -166 L295 -162 L288 -159 L280 -156 L272 -154 L263 -151 L254 -150 L245 -148ZM278 -243a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/></g><g class="last"><path d="M1513 1318Q1443 1318 1371 1304Q1299 1289 1234 1260Q1168 1232 1116 1190Q1064 1148 1034 1092Q1004 1037 1004 968Q1004 922 1021 878Q1038 833 1070 798Q1103 762 1150 740Q1198 719 1260 719Q1280 719 1290 723Q1299 727 1299 732Q1299 739 1284 739Q1203 739 1153 768Q1103 797 1080 844Q1057 892 1057 948Q1057 1012 1086 1066Q1114 1119 1162 1160Q1211 1201 1272 1230Q1334 1258 1401 1273Q1468 1288 1532 1288Q1610 1288 1674 1269Q1738 1250 1776 1212Q1815 1175 1815 1120Q1815 1076 1791 1040Q1767 1005 1737 976Q1726 965 1714 954Q1703 943 1691 933Q1660 905 1631 876Q1602 846 1583 812Q1564 777 1564 735Q1564 685 1591 648Q1618 612 1664 588Q1709 564 1764 552Q1820 541 1876 541Q1940 541 1969 559Q1998 577 1998 611Q1998 635 1982 661Q1967 687 1940 708Q1914 728 1880 738Q1870 741 1863 741Q1856 741 1854 736Q1854 730 1862 725Q1864 723 1868 721Q1873 719 1878 715Q1920 690 1934 664Q1948 637 1948 618Q1948 595 1926 582Q1904 568 1854 568Q1797 568 1743 586Q1689 604 1654 640Q1620 676 1620 730Q1620 756 1630 779Q1641 802 1659 824Q1679 849 1702 868Q1725 888 1747 908Q1779 935 1809 964Q1839 993 1858 1027Q1878 1061 1878 1102Q1878 1153 1850 1194Q1821 1234 1770 1262Q1720 1289 1654 1304Q1588 1318 1513 1318Z"/><path d="M2344 1187Q2301 1187 2275 1166Q2249 1146 2238 1113Q2227 1080 2227 1042Q2227 1022 2230 1002Q2233 981 2237 961Q2215 986 2188 1015Q2160 1044 2132 1071Q2103 1098 2079 1119Q2055 1140 2039 1150Q2042 1156 2042 1161Q2042 1170 2036 1175Q2030 1180 2022 1180Q2013 1180 2004 1174Q1994 1169 1988 1156Q1984 1148 1984 1134Q1984 1114 1994 1088Q2003 1062 2017 1034Q2036 998 2060 960Q2083 921 2105 887Q2100 882 2098 878Q2096 873 2096 870Q2096 867 2098 862Q2100 858 2104 858Q2108 858 2112 862Q2113 865 2117 869Q2127 853 2156 808Q2186 762 2230 700Q2274 638 2327 573Q2369 521 2416 472Q2463 424 2512 386Q2561 347 2610 324Q2659 301 2705 301Q2756 301 2781 328Q2806 354 2806 396Q2806 454 2781 508Q2756 561 2714 610Q2673 658 2622 700Q2571 743 2519 779Q2470 813 2414 838Q2357 863 2304 880Q2308 884 2312 889Q2315 894 2319 900Q2321 904 2321 909Q2321 926 2315 934Q2273 999 2273 1063Q2273 1103 2293 1130Q2313 1157 2354 1157Q2396 1157 2464 1123Q2507 1101 2552 1072Q2596 1043 2632 1014Q2637 1009 2642 1006Q2648 1003 2652 999L2672 983Q2675 982 2679 982Q2687 982 2687 989Q2687 995 2682 1000Q2676 1008 2655 1026Q2634 1045 2604 1069Q2573 1093 2538 1116Q2502 1139 2467 1156Q2447 1166 2412 1176Q2378 1187 2344 1187ZM2156 879Q2180 877 2221 866Q2262 856 2311 838Q2360 820 2410 796Q2460 772 2502 743Q2530 723 2566 694Q2601 665 2637 629Q2673 593 2704 554Q2734 514 2752 473Q2771 432 2771 392Q2771 364 2756 351Q2741 338 2705 338Q2674 338 2631 362Q2588 386 2542 424Q2496 461 2454 502Q2413 544 2385 578Q2342 631 2297 688Q2252 744 2214 794Q2177 845 2156 879ZM2033 1119Q2045 1111 2067 1091Q2089 1071 2116 1045Q2143 1019 2170 992Q2198 964 2220 940Q2243 915 2256 900L2259 893Q2207 905 2168 905Q2161 905 2154 904Q2147 904 2142 903Q2117 941 2092 984Q2067 1026 2050 1062Q2033 1098 2033 1119Z"/><path d="M2913 1181Q2883 1181 2858 1166Q2834 1150 2834 1109Q2834 1094 2838 1078Q2842 1061 2847 1045Q2830 1062 2805 1084Q2780 1107 2750 1128Q2721 1149 2692 1162Q2662 1176 2636 1176Q2604 1176 2584 1153Q2570 1138 2570 1114Q2570 1085 2590 1050Q2611 1014 2646 979Q2682 944 2728 915Q2773 886 2822 869Q2875 850 2916 850Q2988 850 2988 912Q2988 916 2988 922Q2987 927 2986 933Q2981 953 2971 960Q2970 961 2966 962Q2962 964 2959 960Q2956 955 2958 946Q2961 935 2961 927Q2961 899 2930 899Q2913 899 2887 906Q2861 913 2832 924Q2802 936 2776 949Q2749 962 2731 975Q2685 1008 2650 1048Q2616 1087 2611 1116Q2610 1119 2610 1122Q2610 1125 2610 1127Q2610 1142 2616 1147Q2623 1152 2632 1152Q2649 1152 2671 1142Q2693 1131 2712 1118Q2732 1105 2740 1098Q2771 1071 2810 1040Q2850 1008 2881 981Q2887 978 2896 978Q2912 978 2921 985Q2925 988 2925 997Q2925 1009 2916 1027Q2900 1061 2889 1088Q2878 1114 2878 1131Q2878 1156 2906 1156Q2928 1156 2977 1139Q3028 1120 3080 1086Q3133 1052 3175 1017Q3180 1012 3185 1009Q3190 1006 3194 1002Q3199 999 3204 995Q3208 991 3214 987Q3220 985 3222 985Q3229 985 3229 992Q3229 998 3224 1003Q3218 1011 3195 1032Q3172 1053 3138 1079Q3105 1105 3066 1129Q3026 1153 2986 1167Q2971 1172 2952 1176Q2932 1181 2913 1181Z"/><path d="M2944 1594Q2918 1594 2890 1588Q2863 1581 2844 1564Q2826 1548 2826 1519Q2826 1483 2855 1442Q2884 1401 2942 1366Q2998 1332 3053 1308Q3108 1283 3163 1264Q3217 1245 3272 1228Q3327 1212 3394 1190Q3412 1154 3422 1116Q3433 1078 3433 1050Q3433 1032 3428 1020Q3425 1022 3424 1024Q3423 1026 3421 1028Q3414 1035 3404 1046Q3394 1056 3382 1068Q3362 1088 3332 1115Q3301 1142 3268 1162Q3236 1181 3206 1181Q3192 1181 3179 1174Q3166 1168 3156 1154Q3144 1137 3144 1116Q3144 1086 3162 1052Q3181 1018 3210 986Q3239 953 3272 929Q3304 905 3332 895Q3342 892 3352 890Q3363 888 3376 888Q3404 888 3432 900Q3459 913 3463 946V949Q3463 964 3454 969Q3452 971 3448 971Q3438 971 3438 958Q3438 951 3432 937Q3426 923 3403 923Q3373 923 3336 944Q3300 965 3266 996Q3232 1028 3208 1062Q3185 1096 3181 1122Q3180 1126 3180 1129Q3180 1132 3180 1134Q3180 1149 3186 1154Q3191 1158 3197 1158Q3212 1158 3232 1146Q3253 1134 3272 1120Q3290 1105 3299 1098Q3325 1076 3352 1052Q3380 1028 3408 1004Q3407 1002 3407 998Q3407 993 3409 989Q3414 981 3423 976Q3432 971 3448 971Q3470 971 3480 988Q3490 1005 3490 1033Q3490 1058 3482 1092Q3474 1127 3457 1168Q3552 1133 3626 1093Q3700 1053 3743 1013Q3749 1007 3762 996Q3774 985 3787 975Q3794 970 3800 966Q3805 961 3809 958Q3815 954 3817 954Q3826 950 3826 959Q3826 965 3818 978Q3810 990 3786 1014Q3717 1082 3628 1133Q3538 1184 3438 1207Q3402 1280 3348 1349Q3294 1418 3228 1473Q3161 1528 3088 1560Q3016 1593 2944 1594ZM2931 1571Q2997 1571 3062 1540Q3126 1510 3184 1459Q3242 1408 3290 1348Q3339 1287 3373 1227Q3247 1264 3152 1300Q3057 1337 2974 1392Q2913 1432 2887 1466Q2861 1500 2861 1524Q2861 1543 2879 1557Q2897 1571 2931 1571Z"/><path d="M3943 840Q3931 840 3926 834Q3921 827 3921 817Q3921 806 3925 798Q3929 790 3946 784Q3964 778 3984 775Q4005 772 4016 772Q4028 772 4028 777Q4028 781 4023 784Q4021 785 4018 787Q4014 789 4009 791Q4002 794 3994 798Q3985 803 3983 809Q3977 822 3966 831Q3955 840 3943 840ZM3777 1178Q3749 1178 3726 1167Q3704 1156 3704 1125Q3704 1095 3718 1067Q3732 1039 3754 1014Q3775 989 3795 970Q3812 955 3822 946Q3821 945 3821 942Q3821 934 3828 926Q3839 910 3864 899Q3870 897 3876 897Q3889 897 3902 902Q3915 908 3915 920Q3915 927 3910 933Q3905 939 3901 942Q3893 948 3876 962Q3860 977 3841 996Q3822 1014 3804 1032Q3787 1049 3778 1061Q3743 1106 3743 1129Q3743 1139 3752 1146Q3760 1152 3782 1152Q3817 1152 3852 1140Q3886 1129 3915 1114Q3939 1102 3960 1087Q3982 1072 4003 1056Q4024 1039 4046 1021Q4067 1003 4089 985Q4092 984 4096 984Q4104 984 4104 991Q4104 997 4099 1002Q4093 1010 4074 1028Q4055 1046 4028 1069Q4000 1092 3966 1114Q3932 1136 3896 1152Q3877 1160 3843 1169Q3809 1178 3777 1178Z"/><path d="M3901 1614Q3852 1614 3832 1588Q3812 1562 3812 1521Q3812 1485 3824 1440Q3837 1396 3856 1351Q3874 1306 3894 1266Q3915 1227 3931 1200Q3978 1120 4026 1056Q4074 991 4118 942Q4117 939 4117 934Q4117 923 4125 914Q4133 905 4146 909H4147Q4179 874 4207 847Q4235 820 4256 801Q4326 739 4362 739Q4382 739 4389 755Q4393 762 4393 769Q4393 775 4391 780Q4389 785 4387 790Q4386 794 4382 798Q4379 802 4375 804Q4374 805 4371 804Q4368 804 4367 801Q4366 793 4357 793Q4352 793 4344 796Q4337 798 4329 802Q4293 822 4258 858Q4248 869 4234 884Q4219 899 4202 916Q4230 918 4260 920Q4290 921 4320 921Q4346 921 4372 920Q4398 919 4420 916Q4421 916 4422 916Q4422 915 4423 915Q4428 915 4429 920Q4430 925 4428 927Q4426 934 4418 936Q4389 937 4352 944Q4316 950 4278 956Q4240 961 4205 963Q4222 979 4230 1008Q4237 1037 4237 1072Q4237 1120 4225 1178Q4213 1236 4190 1297Q4168 1358 4138 1414Q4107 1471 4070 1516Q4032 1561 3990 1588Q3947 1614 3901 1614ZM3911 1588Q3945 1587 3980 1559Q4014 1531 4046 1485Q4079 1439 4106 1382Q4134 1324 4155 1264Q4176 1203 4188 1147Q4199 1091 4199 1047Q4199 974 4165 963H4160Q4116 1013 4064 1082Q4011 1151 3959 1240Q3943 1267 3926 1304Q3908 1340 3892 1380Q3876 1420 3866 1458Q3856 1496 3856 1526Q3856 1556 3868 1572Q3881 1589 3911 1588Z"/><path d="M4694 1181Q4664 1181 4640 1166Q4615 1150 4615 1109Q4615 1094 4619 1078Q4623 1061 4628 1045Q4611 1062 4586 1084Q4561 1107 4532 1128Q4502 1149 4472 1162Q4443 1176 4417 1176Q4385 1176 4365 1153Q4351 1138 4351 1114Q4351 1085 4372 1050Q4392 1014 4428 979Q4463 944 4508 915Q4554 886 4603 869Q4656 850 4697 850Q4769 850 4769 912Q4769 916 4768 922Q4768 927 4767 933Q4762 953 4752 960Q4751 961 4747 962Q4743 964 4740 960Q4737 955 4739 946Q4742 935 4742 927Q4742 899 4711 899Q4694 899 4668 906Q4642 913 4612 924Q4583 936 4556 949Q4530 962 4512 975Q4466 1008 4432 1048Q4397 1087 4392 1116Q4391 1119 4391 1122Q4391 1125 4391 1127Q4391 1142 4398 1147Q4404 1152 4413 1152Q4430 1152 4452 1142Q4474 1131 4494 1118Q4513 1105 4521 1098Q4552 1071 4592 1040Q4631 1008 4662 981Q4668 978 4677 978Q4693 978 4702 985Q4706 988 4706 997Q4706 1009 4697 1027Q4681 1061 4670 1088Q4659 1114 4659 1131Q4659 1156 4687 1156Q4709 1156 4758 1139Q4809 1120 4862 1086Q4914 1052 4956 1017Q4961 1012 4966 1009Q4971 1006 4975 1002Q4980 999 4984 995Q4989 991 4995 987Q5001 985 5003 985Q5010 985 5010 992Q5010 998 5005 1003Q4999 1011 4976 1032Q4953 1053 4920 1079Q4886 1105 4846 1129Q4807 1153 4767 1167Q4752 1172 4732 1176Q4713 1181 4694 1181Z"/><path d="M1262 734 L1274 734 L1286 734 L1297 735 L1308 736 L1319 738 L1329 740 L1339 742 L1348 745 L1357 749 L1365 752 L1373 757 L1381 761 L1388 766 L1394 771 L1400 777 L1405 783 L1410 789 L1414 796 L1417 803 L1420 810 L1422 818 L1424 826 L1425 835 L1425 844 L1424 853 L1423 863 L1421 872 L1417 881 L1414 889 L1409 896 L1404 902 L1398 908 L1392 913 L1386 917 L1379 921 L1372 924 L1365 926 L1358 927 L1351 928 L1343 928 L1336 927 L1329 925 L1323 923 L1317 921 L1311 917 L1306 913 L1301 908 L1297 903 L1293 897 L1291 890 L1289 882 L1288 874 L1288 868 L1288 863 L1289 859 L1291 854 L1292 851 L1294 847 L1297 844 L1299 841 L1302 839 L1305 837 L1308 835 L1311 834 L1314 833 L1318 833 L1321 833 L1325 833 L1328 833 L1331 834 L1334 836 L1337 837 L1340 840 L1343 842 L1345 845 L1347 849 L1349 853 L1350 857 L1358 855 L1357 850 L1355 845 L1352 840 L1349 837 L1346 833 L1343 830 L1339 828 L1335 826 L1330 824 L1326 823 L1322 823 L1317 823 L1313 823 L1308 824 L1304 826 L1300 828 L1296 830 L1292 833 L1288 837 L1285 841 L1282 845 L1280 850 L1278 856 L1277 861 L1276 868 L1276 874 L1277 884 L1279 893 L1282 902 L1287 909 L1292 916 L1297 922 L1304 927 L1311 932 L1318 935 L1326 938 L1334 940 L1342 941 L1351 941 L1360 940 L1368 939 L1377 936 L1385 933 L1393 929 L1401 924 L1408 918 L1414 912 L1421 904 L1426 896 L1431 886 L1434 876 L1437 865 L1439 855 L1439 844 L1439 834 L1438 824 L1437 815 L1434 806 L1431 797 L1427 789 L1422 781 L1417 773 L1411 766 L1405 760 L1397 754 L1390 748 L1381 743 L1373 738 L1363 734 L1354 730 L1343 727 L1333 724 L1322 722 L1310 720 L1299 718 L1287 718 L1274 717 L1262 718ZM1342 856a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/></g></svg></h1>
+      </div>
+    </section>
 
-    <!-- primary-theme color -->
-    <meta name="theme-color" content="#faaca8" />
+    <section class="intro paper" aria-label="Introduction">
+      <div>
+        <p class="statement">I’m a computer science student. I design and build websites, apps and games.</p>
+        <a class="button" data-glass href="#work">See my projects</a>
+      </div>
+    </section>
 
-    <!-- link tags -->
-    <link rel="preload" as="style" href="./css/main.css" />
-    <link rel="stylesheet" href="./css/main.css" />
+    <div class="melt" aria-hidden="true"></div>
 
-    <!-- FontAwesome Icons link -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css"
-      integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script defer src="./javascript/scrollreveal.min.js"></script>
-    <script
-      defer
-      type="text/javascript"
-      src="./javascript/scrollveal.js"
-    ></script>
-  </head>
+    <section class="work film" id="work" aria-labelledby="work-title">
+      <div class="stage">
+        <h2 class="work-title" id="work-title">Projects</h2>
+        <div class="projects">
+        <article class="project" data-flower="poppy" data-print="xray" data-tint="pearl" data-dense=".8">
+          <div class="project-text">
+            <h3>Shagifa Cars</h3>
+            <p>A car-sales website for an importer in Benghazi, Libya. Customers browse the stock, make offers and reserve in English or Arabic, and staff run the cars, offers and orders from their own panels.</p><p>It’s live with real customers, and it’s my biggest project so far.</p>
+            <p class="tools">React, Node.js, Express, MongoDB, Playwright</p>
+            <div class="actions">
+              <a class="button" data-glass href="https://shagifacars.com/" target="_blank" rel="noopener">Visit the site</a>
+              <details class="pictures"><summary class="button" data-glass>See pictures</summary>
+                <div class="shots">
+                  <figure><img src="assets/work/shagifa-home.webp" width="1800" height="983" alt="Home page of Shagifa Cars, with the headline Quality American imported cars, ready for you in Libya." loading="lazy"><figcaption>The home page, with search by brand and body type.</figcaption></figure>
+                  <figure><img src="assets/work/shagifa-cars.webp" width="1800" height="1080" alt="Cars for sale, with filters on the left and three discounted cars." loading="lazy"><figcaption>The stock, with filters, search and price drops.</figcaption></figure>
+                  <figure><img src="assets/work/shagifa-car.webp" width="1800" height="1125" alt="Page for a 2016 Toyota Tundra with photos, price, and buttons to reserve or make an offer." loading="lazy"><figcaption>A car’s page. Customers can reserve it, make an offer or send a WhatsApp message.</figcaption></figure>
+                  <figure><img src="assets/work/shagifa-arabic.webp" width="1800" height="983" alt="The same home page in Arabic, laid out from right to left." loading="lazy"><figcaption>Every page also works in Arabic, right to left.</figcaption></figure>
+                </div>
+              </details>
+            </div>
+          </div>
+        </article>
+        <article class="project" data-flower="lily" data-print="ascii" data-tint="glow" data-dense="1.05">
+          <div class="project-text">
+            <h3>Calipers to Code</h3>
+            <p>An interactive site about where facial recognition comes from, and why it still gets some people wrong far more often than others. You drag, compare and set thresholds through six short chapters.</p>
+            <p class="tools">HTML, CSS, JavaScript, SVG, Leaflet</p>
+            <div class="actions">
+              <a class="button" data-glass href="https://orayda718.github.io/ai-racial-bias/" target="_blank" rel="noopener">Visit the site</a>
+              <a class="button" data-glass href="https://github.com/orayda718/ai-racial-bias" target="_blank" rel="noopener">View the code</a>
+              <details class="pictures"><summary class="button" data-glass>See pictures</summary>
+                <div class="shots">
+                  <figure><img src="assets/work/calipers-home.webp" width="1600" height="1251" alt="Home page of Calipers to Code, with the headline Recognize anyone. Instantly." loading="lazy"><figcaption>The home page pretends to sell a face-recognition product.</figcaption></figure>
+                  <figure><img src="assets/work/calipers-compare.webp" width="1500" height="1145" alt="A slider with a hand-measured face from the 1880s on the left and a list of numbers from the 2020s on the right." loading="lazy"><figcaption>Drag the divider between an 1880s police card and today’s face template.</figcaption></figure>
+                  <figure><img src="assets/work/calipers-threshold.webp" width="1500" height="1205" alt="A matching tool with a threshold slider and eight people, four of them flagged as possible matches." loading="lazy"><figcaption>Pick a match threshold and see which innocent people get flagged.</figcaption></figure>
+                  <figure><img src="assets/work/calipers-dataset.webp" width="1500" height="885" alt="Four sliders set who is in a training set, next to a chart of simulated error rates." loading="lazy"><figcaption>Build a training set and watch the error rates move.</figcaption></figure>
+                  <figure><img src="assets/work/calipers-errors.webp" width="1500" height="606" alt="Bar chart of error rates by group: 34.7% for darker-skinned women, 0.3% for lighter-skinned men." loading="lazy"><figcaption>Published error rates, split by group instead of averaged.</figcaption></figure>
+                </div>
+              </details>
+            </div>
+          </div>
+        </article>
+        <article class="project" data-flower="tulip" data-print="scan" data-tint="pearl" data-dense=".46">
+          <div class="project-text">
+            <h3>Kafka Fraud Detection</h3>
+            <p>Card payments stream through three Kafka servers, and anything suspicious appears on a live dashboard. We crashed servers mid-run to test it, and no acknowledged message was lost. A group project at Western.</p>
+            <p class="tools">Java, Kafka Streams, Python, Streamlit, Docker</p>
+            <div class="actions">
+              <a class="button" data-glass href="https://www.youtube.com/watch?v=S7SP_QS7_uU" target="_blank" rel="noopener">Watch the demo</a>
+              <a class="button" data-glass href="https://github.com/orayda718/kafka-fraud-detection" target="_blank" rel="noopener">View the code</a>
+              <details class="pictures"><summary class="button" data-glass>See pictures</summary>
+                <div class="shots">
+                  <figure><img src="assets/work/kafka-dashboard.webp" width="1700" height="893" alt="Dashboard with payments per second, payments seen, eight fraud alerts and a table that explains each alert." loading="lazy"><figcaption>The live dashboard, catching all four kinds of fraud in simulated payments.</figcaption></figure>
+                  <figure><img src="assets/work/kafka-recovery.webp" width="1500" height="900" alt="Line chart of messages per second. Traffic drops to zero when a server is killed and recovers about eight seconds later." loading="lazy"><figcaption>One server is killed at ten seconds. The cluster picks a new leader and catches up.</figcaption></figure>
+                  <figure><img src="assets/work/kafka-cards.webp" width="798" height="700" alt="Table of the most active cards, with the flagged ones in red." loading="lazy"><figcaption>The busiest cards, with flagged ones in red.</figcaption></figure>
+                </div>
+              </details>
+            </div>
+          </div>
+        </article>
+        <article class="project" data-flower="hibiscus" data-print="contour" data-tint="blush" data-dense=".95">
+          <div class="project-text">
+            <h3>Ingreedy</h3>
+            <p>It tells you what to cook with what you already have. Type in your ingredients or take a photo of them, and it writes recipes for your skill level. Four of us made it at the SheHacks9 hackathon.</p>
+            <p class="tools">JavaScript, Node.js, Express, TensorFlow.js, OpenAI</p>
+            <div class="actions">
+              <a class="button" data-glass href="https://youtu.be/k5D6dpmNcG4" target="_blank" rel="noopener">Watch the demo</a>
+              <a class="button" data-glass href="https://github.com/JoshiShriya/Ingreedy" target="_blank" rel="noopener">View the code</a>
+              <details class="pictures"><summary class="button" data-glass>See pictures</summary>
+                <div class="shots">
+                  <figure><img src="assets/work/ingreedy-home.webp" width="1000" height="608" alt="Welcome to Ingreedy, with a box to add a pantry item by typing or by photo." loading="lazy"><figcaption>Add food by typing or with the camera.</figcaption></figure>
+                  <figure><img src="assets/work/ingreedy-recipes.webp" width="1300" height="1252" alt="Three recipe suggestions with ingredients and steps, and buttons for three skill levels." loading="lazy"><figcaption>Recipes for your skill level, from “never touched a knife” to “could be on Master Chef”.</figcaption></figure>
+                  <figure><img src="assets/work/ingreedy-pantry.webp" width="1000" height="846" alt="Inventory list with eggs, tomatoes, spinach, rice, onion, garlic, olive oil and bread." loading="lazy"><figcaption>The pantry it cooks from.</figcaption></figure>
+                </div>
+              </details>
+            </div>
+          </div>
+        </article>
+        <article class="project" data-flower="anemone" data-print="rhinestone" data-tint="pearl" data-dense=".8">
+          <div class="project-text">
+            <h3>Cashier Challenge</h3>
+            <p>A game that teaches kids aged 8 to 12 about money. They run the till: ring up items, handle cash and work out the change. Made with a group in Java.</p>
+            <p class="tools">Java, Swing, JUnit</p>
+            <div class="actions">
+              <a class="button" data-glass href="https://www.youtube.com/watch?v=CtWfbfK8n4Q" target="_blank" rel="noopener">Watch the demo</a>
+              <details class="pictures"><summary class="button" data-glass>See pictures</summary>
+                <div class="shots">
+                  <figure><img src="assets/work/cashier-till.webp" width="1275" height="716" alt="A pixel-art till with a customer, a lemonade and a price of three dollars." loading="lazy"><figcaption>Ring up each item and add up the total.</figcaption></figure>
+                  <figure><img src="assets/work/cashier-change.webp" width="1275" height="716" alt="A cash drawer with coins and notes to count out one dollar of change." loading="lazy"><figcaption>Count out the change from the drawer.</figcaption></figure>
+                  <figure><img src="assets/work/cashier-duck.webp" width="1275" height="716" alt="A duck in a tuxedo waits while the player adds four prices in columns." loading="lazy"><figcaption>Later levels ask for sums in columns.</figcaption></figure>
+                  <figure><img src="assets/work/cashier-levels.webp" width="1275" height="716" alt="Level select screen with levels one and two open and level three locked." loading="lazy"><figcaption>Each level unlocks the next.</figcaption></figure>
+                </div>
+              </details>
+            </div>
+          </div>
+        </article>
+        <article class="project" data-flower="orchid" data-print="pixel" data-tint="ember" data-dense=".85">
+          <div class="project-text">
+            <h3>CheckMate</h3>
+            <p>A desktop chess game. Play a friend online, or play against the Stockfish engine at the difficulty you choose. Made by a team of five.</p>
+            <p class="tools">C++, Qt, TCP sockets, Stockfish</p>
+          </div>
+        </article>
+        </div>
+        <ol class="index" aria-label="Jump to a project"></ol>
+      </div>
+    </section>
 
-  <body>
-    <!-- Hero Section -->
-    <div id="hero">
-      <section class="container">
-        <h1 class="hero-title">
-          Hi, my name is
-          <span class="text-color-main name">Orayda Shagifa</span>
-          <br />
-          I'm a Computer Science Student.
-        </h1>
-        <p class="hero-cta">
-          <a class="cta-btn cta-btn--hero" href="#contact">Get in touch</a>
-        </p>
-      </section>
-      <a href="#about" class="scroll-down-link" aria-label="scroll-down">
-        <div class="scroll-down"></div>
-      </a>
+    <div class="melt melt-up" aria-hidden="true"></div>
+
+    <section class="about paper" id="about">
+      <div class="about-text">
+        <h2 class="statement">I care how things work and how they look.</h2>
+        <p>I’m finishing a computer science degree at Western University in London, Ontario. I spent more than a year at JD Power automating tests for web services. Before that I built the websites for A1 Big Star Motors, and a <a href="https://github.com/orayda718/LabelGenerator" target="_blank" rel="noopener">label generator</a> that cut the time they spend on car labels by 90%.</p>
+        <p>I do my best work on a team. I’ve also designed, made videos and run social media for student clubs.</p>
+        <ul class="jobs">
+          <li><span>QA Automation Intern, JD Power</span> <span>2025 to 2026</span></li>
+          <li><span>Communications VP, Libyan Student Association</span> <span>2025 to 2026</span></li>
+          <li><span>Technical Operations, A1 Big Star Motors</span> <span>2023 to 2024</span></li>
+          <li><span>Content Manager, Muslim Student Association</span> <span>2023 to 2024</span></li>
+          <li><span>BSc in Computer Science, Western University</span> <span>until May 2027</span></li>
+        </ul>
+      </div>
+      <div class="spot" data-flower="lily" data-tint="wine" data-dense=".95"></div>
+    </section>
+
+    <section class="contact paper" id="contact">
+      <div class="reach">
+        <h2 class="statement">Want to work together?</h2>
+        <div class="actions">
+          <a class="button button-main" data-glass href="mailto:oraydashagifa@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 6.5l9 7 9-7"/></svg>Email me</a>
+          <a class="button button-clear" data-glass href="https://www.linkedin.com/in/orayda-shagifa/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="button button-clear" data-glass href="https://github.com/orayda718" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="melt" aria-hidden="true"></div>
+  </main>
+
+  <footer class="foot film">
+    <p>Website by Orayda Shagifa. The flowers are drawn live in your browser.</p>
+    <a class="link" href="#top">Back to top</a>
+  </footer>
+
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-bar"><h2 id="viewer-title"></h2><button class="button button-clear" type="button" data-do="close">Close</button></div>
+    <div class="viewer-track" tabindex="0" aria-labelledby="viewer-title"></div>
+    <div class="viewer-foot">
+      <button class="button button-round" type="button" data-do="back" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <p role="status"></p>
+      <button class="button button-round" type="button" data-do="next" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <!-- /END Hero Section -->
-
-    <!-- About Section -->
-    <section id="about">
-      <div class="container">
-        <h2 class="section-title">About Me</h2>
-        <div class="row about-wrapper">
-          <div class="about-wrapper__image">
-            <img
-              class="img-fluid"
-              src="./assets/avatar.png"
-              alt="Profile Image"
-              width="450"
-              height="350"
-            />
-          </div>
-          <div class="about-wrapper__info">
-            <p class="about-wrapper__info-text">
-              I'm Orayda Shagifa, a computer science student passionate about building 
-              impactful software solutions. With experience in Python, JavaScript, and web development 
-              frameworks, I've developed projects ranging from an Instagram followers analyzer to a 
-              financial literacy game for children.
-            </p>
-            <p class="about-wrapper__info-text">
-              I thrive in collaborative environments, as demonstrated 
-              by my contributions to various team-based projects. I'm also skilled in design and content 
-              creation, with experience managing social media and website development. I'm always excited 
-              to explore new technologies and take on challenging projects that make a difference.
-            </p>
-            <span class="about-wrapper__cta">
-              <a href="https://www.linkedin.com/in/orayda-shagifa/" 
-              class="cta-btn cta-btn--resume"
-              target="_blank"
-              rel="noopener noreferrer">Connect on LinkedIn</a>
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- /END About Section -->
-
-    <!--Projects Section-->
-    <section id="projects">
-      <div class="container">
-        <div class="project-wrapper">
-          <h2 class="section-title dark-blue-text">Projects</h2>
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">
-                Instagram Followers Analyzer
-              </h3>
-              <p class="project-wrapper__text-info">
-                A web application that allows users to upload their Instagram
-                followers.json and following.json files to analyze and identify
-                users they are following who are not following them back.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://nonfollowerchecker.onrender.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Live Demo</a
-                >
-                <a
-                  href="https://github.com/orayda718/NonFollowerChecker"
-                  target="_blank"
-                  class="cta-btn text-color-main"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a
-                href="https://github.com/orayda718/NonFollowerChecker"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/instafollowers.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Cashier Challenge</h3>
-              <p class="project-wrapper__text-info">
-                Cashier Challenge is an educational game for children (ages 8-12) to learn financial literacy and arithmetic. The game simulates a cashier's role, requiring players to manage transactions, calculate change, and handle money.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://www.youtube.com/watch?v=CtWfbfK8n4Q"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Video Demo</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="https://www.youtube.com/watch?v=CtWfbfK8n4Q" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/cashiercallenge.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Label Generator</h3>
-              <p class="project-wrapper__text-info">
-                This Python project generates custom labels based on data from
-                an Excel file. The labels include details such as price, lot
-                number, car model, VIN, miles, and a code. Additionally, a
-                custom logo is placed at the bottom-left corner of each label.
-                The generated labels are stored in a time-stamped folder for
-                easy organization.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://github.com/orayda718/LabelGenerator"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a
-                href="https://github.com/orayda718/LabelGenerator"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/labelgenerator.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">QueryMind</h3>
-              <p class="project-wrapper__text-info">
-                QueryMind allows users to provide personal learning materials (i.e. notes) that they would like to review. Then, the user can input their inquiries about the material, ask for a summary of the content or request practice questions to help consolidate their learning. By tailoring this information to user-specified material, this approach can help students supplement their learning and streamline their revision of concepts relevant to their course material within in larger subject area.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://drive.google.com/file/d/1236j0btYxA7TZPHg3v2wwyYG8gO8MxLE/view"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Video Demo</a
-                >
-                <a href="https://github.com/pmagbor/QueryMind" target="_blank" class="cta-btn text-color-main"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="https://github.com/pmagbor/QueryMind" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/querymind.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Weather App</h3>
-              <p class="project-wrapper__text-info">
-                A simple web application that allows users to check the current weather conditions in any city around the world. The app uses the OpenWeather API to fetch real-time weather data.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://orayda718.github.io/weatherApp/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Live Demo</a
-                >
-                <a href="https://github.com/orayda718/weatherApp" target="_blank" class="cta-btn text-color-main"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="https://orayda718.github.io/weatherApp/" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/weatherapp.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-        </div>
-      </div>
-    </section>
-    <!-- End Projects Section -->
-
-    <!-- Contact Section -->
-    <section id="contact">
-      <div class="container">
-        <h2 class="section-title">Contact</h2>
-        <div class="contact-wrapper">
-          <p class="contact-wrapper__text">Interested in working together? Feel free to reach out!</p>
-          <a href="mailto:oraydashagifa@gmail.com" class="cta-btn cta-btn--resume">Email Me</a>
-        </div>
-      </div>
-    </section>
-    <!-- END Contact Section -->
-
-    <!-- Footer Section -->
-    <footer class="footer">
-      <div class="container">
-        <a href="#hero" class="back-to-top" aria-label="go back to top">
-          <i class="fa fa-angle-up fa-2x" aria-hidden="true"></i>
-        </a>
-        <div class="social-links">
-          <a
-            href="https://www.linkedin.com/in/orayda-shagifa/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="linkedin"
-          >
-            <i class="fa-brands fa-linkedin"></i>
-          </a>
-          <a
-            href="https://github.com/orayda718"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="github"
-          >
-            <i class="fa-brands fa-github"></i>
-          </a>
-          <a
-            href="https://codepen.io/orayda-shagifa/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="codepen"
-          >
-            <i class="fa-brands fa-codepen"></i>
-          </a>
-        </div>
-        <hr />
-        <p class="footer__text">
-          &copy; <span id="year"></span> - Website by Orayda Shagifa
-        </p>
-      </div>
-    </footer>
-    <!-- END Footer Section -->
-
-    <script>
-      document.getElementById("year").textContent = new Date().getFullYear();
-    </script>
-    <script src="./javascript/vanilla-tilt.min.js"></script>
-    <script type="text/javascript" src="./javascript/valtilt.js"></script>
-  </body>
+  </dialog>
+</body>
 </html>
