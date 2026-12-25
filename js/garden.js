@@ -149,8 +149,8 @@ void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2
 const PRINT_FS = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D uFilm, uGlyphs; uniform vec2 uRes; uniform float uDpr, uTime, uGlyphN;
-uniform float uBandY[5]; uniform int uBandMode[4]; uniform int uBandAlt[4]; uniform int uBandFrom[4]; uniform float uBandMix[4];
-uniform float uBandFilm[4]; uniform vec4 uLens, uPlate; out vec4 o;
+const int BANDS=12; uniform float uBandY[BANDS]; uniform int uBandMode[BANDS]; uniform int uBandAlt[BANDS];
+uniform float uBandFilm[BANDS]; uniform vec4 uLens; out vec4 o;
 ${NOISE}
 vec3 film(vec2 px,float cell){ return textureLod(uFilm,px/uRes,max(0.,log2(cell)-.6)).rgb; }
 float peak(vec3 c){ return max(c.r,max(c.g,c.b)); }
@@ -174,7 +174,7 @@ vec3 develop(int m, vec2 px){
   if(m==4){ float s=5.*uDpr; float ix=floor(px.x/s); vec2 at=vec2((ix+.5)*s,px.y); vec3 c=film(at,s); float l=peak(c);
     float w=smoothstep(.02,.95,l)*.92, d=abs(fract(px.x/s)-.5)*2., a=1.4/s*uDpr;
     return ink(c,l)*smoothstep(w+a,w-a,d)*step(.045,l); }
-  if(m==5){ vec2 s=vec2(8.,12.)*uDpr; vec2 id=floor(px/s); vec3 c=film((id+.5)*s,s.x); float l=peak(c);
+  if(m==5){ vec2 s=vec2(6.5,10.)*uDpr; vec2 id=floor(px/s); vec3 c=film((id+.5)*s,s.x); float l=peak(c);
     float n=floor(clamp(smoothstep(.03,.92,l)+(hash(id+floor(uTime*1.5))-.5)*.09,0.,.999)*uGlyphN);
     vec2 g=clamp((px-id*s)/s,.06,.94); g.y=1.-g.y;
     float t=texture(uGlyphs,vec2((n+g.x)/uGlyphN,g.y)).r;
@@ -195,12 +195,9 @@ vec3 suit(vec3 c, bool onFilm){
 bool within(vec4 r,vec2 p){ return p.x>r.x&&p.x<r.x+r.z&&p.y>r.y&&p.y<r.y+r.w; }
 void main(){
   vec2 px=gl_FragCoord.xy; float y=uRes.y-px.y; int b=0;
-  for(int i=1;i<4;i++) if(y>=uBandY[i]) b=i;
-  bool lens=within(uLens,vec2(px.x,y)), plate=within(uPlate,vec2(px.x,y));
-  int m=lens||plate?uBandAlt[b]:uBandMode[b];
-  if(!lens&&!plate&&uBandMix[b]<1.){ vec2 k=floor(px/(18.*uDpr)); if(hash(k)>uBandMix[b]) m=uBandFrom[b]; }
-  // Lighter over a screenshot, which has to stay readable.
-  o=vec4(suit(develop(m,px),uBandFilm[b]>.5&&!plate)*(plate?.68:1.),1.);
+  for(int i=1;i<BANDS;i++) if(y>=uBandY[i]) b=i;
+  int m=within(uLens,vec2(px.x,y))?uBandAlt[b]:uBandMode[b];
+  o=vec4(suit(develop(m,px),uBandFilm[b]>.5),1.);
 }`;
 
 /* ---------- species ------------------------------------------------------ */
@@ -321,6 +318,7 @@ export class Flower {
 
 /* ---------- renderer ----------------------------------------------------- */
 
+const BANDS = 12; // the same number as in the print shader
 const GLYPHS = " .:;~+=xo*%#&@";
 
 export class Garden {
@@ -328,7 +326,7 @@ export class Garden {
     const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is not available');
     this.canvas = canvas; this.flowers = []; this.wings = []; this.quality = 2;
-    this.bands = [{ y: -1e6, mode: 0, alt: 1 }]; this.lens = [0, 0, 0, 0]; this.plate = [0, 0, 0, 0];
+    this.bands = [{ y: -1e6, mode: 0, alt: 1 }]; this.lens = [0, 0, 0, 0];
     this.petal = this.program(PETAL_VS, PETAL_FS); this.thread = this.program(THREAD_VS, THREAD_FS); this.print = this.program(PRINT_VS, PRINT_FS);
     this.petalGrid = this.grid(28, 34, (i, j) => [i * 2 - 1, 1 - (1 - j) ** 1.25]);
     this.stemGrid = this.grid(2, 56, (i, j) => [j, i * 2 - 1]);
@@ -464,14 +462,13 @@ export class Garden {
     gl.useProgram(this.print.p); u = this.print.u; gl.bindVertexArray(this.empty);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.glyphs); gl.uniform1i(u.uGlyphs, 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.film); gl.uniform1i(u.uFilm, 0);
-    const bands = this.bands.slice(0, 4); while (bands.length < 4) bands.push({ y: 1e9, mode: 0, alt: 0 });
-    if (bands.some(b => b.y < sy + h && (b.mode || b.alt || b.from))) gl.generateMipmap(gl.TEXTURE_2D);
+    const bands = this.bands.slice(0, BANDS); while (bands.length < BANDS) bands.push({ y: 1e9, mode: 0, alt: 0 });
+    if (bands.some(b => b.y < sy + h && (b.mode || b.alt))) gl.generateMipmap(gl.TEXTURE_2D);
     gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, this.dpr); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uGlyphN, GLYPHS.length);
-    gl.uniform1fv(u.uBandY, [...bands.map(b => (b.y - sy) * this.dpr), 1e9]);
+    gl.uniform1fv(u.uBandY, bands.map(b => (b.y - sy) * this.dpr));
     gl.uniform1iv(u.uBandMode, bands.map(b => b.mode)); gl.uniform1iv(u.uBandAlt, bands.map(b => b.alt));
-    gl.uniform1iv(u.uBandFrom, bands.map(b => b.from ?? b.mode)); gl.uniform1fv(u.uBandMix, bands.map(b => b.mix ?? 1));
     gl.uniform1fv(u.uBandFilm, bands.map(b => +!!b.film));
-    gl.uniform4f(u.uLens, ...this.lens.map(v => v * this.dpr)); gl.uniform4f(u.uPlate, ...this.plate.map(v => v * this.dpr));
+    gl.uniform4f(u.uLens, ...this.lens.map(v => v * this.dpr));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
