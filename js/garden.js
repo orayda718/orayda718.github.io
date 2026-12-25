@@ -150,7 +150,7 @@ const PRINT_FS = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D uFilm, uGlyphs; uniform vec2 uRes; uniform float uDpr, uTime, uGlyphN;
 uniform float uBandY[5]; uniform int uBandMode[4]; uniform int uBandAlt[4]; uniform int uBandFrom[4]; uniform float uBandMix[4];
-uniform vec4 uLens; out vec4 o;
+uniform float uBandFilm[4]; uniform vec4 uLens, uPlate; out vec4 o;
 ${NOISE}
 vec3 film(vec2 px,float cell){ return textureLod(uFilm,px/uRes,max(0.,log2(cell)-.6)).rgb; }
 float peak(vec3 c){ return max(c.r,max(c.g,c.b)); }
@@ -184,13 +184,23 @@ vec3 develop(int m, vec2 px){
   float line=smoothstep(.10+.2*l+w,.10+.2*l-w*.3,.5-d);
   return ink(c,l)*line*smoothstep(.03,.1,l);
 }
+// Tints for paper absorb red least; tints for film glow red most. Swap a colour
+// that has crossed over, so nothing turns green.
+vec3 suit(vec3 c, bool onFilm){
+  float hi=peak(c), s=hi-min(c.r,min(c.g,c.b));
+  if(onFilm&&c.r<hi-.004) return vec3(hi,hi-s*.8,hi-s*.62);
+  if(!onFilm&&c.g<c.r-.004) return vec3(hi*.42,hi,hi*.82);
+  return c;
+}
+bool within(vec4 r,vec2 p){ return p.x>r.x&&p.x<r.x+r.z&&p.y>r.y&&p.y<r.y+r.w; }
 void main(){
   vec2 px=gl_FragCoord.xy; float y=uRes.y-px.y; int b=0;
   for(int i=1;i<4;i++) if(y>=uBandY[i]) b=i;
-  bool lens=px.x>uLens.x&&px.x<uLens.x+uLens.z&&y>uLens.y&&y<uLens.y+uLens.w;
-  int m=lens?uBandAlt[b]:uBandMode[b];
-  if(!lens&&uBandMix[b]<1.){ vec2 k=floor(px/(18.*uDpr)); if(hash(k)>uBandMix[b]) m=uBandFrom[b]; }
-  o=vec4(develop(m,px),1.);
+  bool lens=within(uLens,vec2(px.x,y)), plate=within(uPlate,vec2(px.x,y));
+  int m=lens||plate?uBandAlt[b]:uBandMode[b];
+  if(!lens&&!plate&&uBandMix[b]<1.){ vec2 k=floor(px/(18.*uDpr)); if(hash(k)>uBandMix[b]) m=uBandFrom[b]; }
+  // Lighter over a screenshot, which has to stay readable.
+  o=vec4(suit(develop(m,px),uBandFilm[b]>.5&&!plate)*(plate?.68:1.),1.);
 }`;
 
 /* ---------- species ------------------------------------------------------ */
@@ -318,7 +328,7 @@ export class Garden {
     const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is not available');
     this.canvas = canvas; this.flowers = []; this.wings = []; this.quality = 2;
-    this.bands = [{ y: -1e6, mode: 0, alt: 1 }]; this.lens = [0, 0, 0, 0];
+    this.bands = [{ y: -1e6, mode: 0, alt: 1 }]; this.lens = [0, 0, 0, 0]; this.plate = [0, 0, 0, 0];
     this.petal = this.program(PETAL_VS, PETAL_FS); this.thread = this.program(THREAD_VS, THREAD_FS); this.print = this.program(PRINT_VS, PRINT_FS);
     this.petalGrid = this.grid(28, 34, (i, j) => [i * 2 - 1, 1 - (1 - j) ** 1.25]);
     this.stemGrid = this.grid(2, 56, (i, j) => [j, i * 2 - 1]);
@@ -460,7 +470,8 @@ export class Garden {
     gl.uniform1fv(u.uBandY, [...bands.map(b => (b.y - sy) * this.dpr), 1e9]);
     gl.uniform1iv(u.uBandMode, bands.map(b => b.mode)); gl.uniform1iv(u.uBandAlt, bands.map(b => b.alt));
     gl.uniform1iv(u.uBandFrom, bands.map(b => b.from ?? b.mode)); gl.uniform1fv(u.uBandMix, bands.map(b => b.mix ?? 1));
-    gl.uniform4f(u.uLens, ...this.lens.map(v => v * this.dpr));
+    gl.uniform1fv(u.uBandFilm, bands.map(b => +!!b.film));
+    gl.uniform4f(u.uLens, ...this.lens.map(v => v * this.dpr)); gl.uniform4f(u.uPlate, ...this.plate.map(v => v * this.dpr));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
