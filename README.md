@@ -28,7 +28,7 @@ Then open http://localhost:8000. Opening `index.html` directly won't work, becau
 
 Each project is an `<article class="project">` in `index.html`. Copy one that is there and change it. The page makes room for it and adds it to the list by itself.
 
-Its pictures are `<figure>` elements inside `<details class="pictures">`. They open in the viewer. Keep the `width` and `height` of each file, so nothing jumps while it loads, and change the number in the button. A project without pictures, such as CheckMate, leaves the `<details>` out.
+Its pictures are `<figure>` elements inside `<details class="pictures">`. They open in the viewer. Keep the `width` and `height` of each file, so nothing jumps while it loads. A project without pictures, such as CheckMate, leaves the `<details>` out.
 
 Set the project's flower with these attributes on the article:
 
