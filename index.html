@@ -1,365 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orayda Shagifa, computer science student</title>
+  <meta name="description" content="Orayda Shagifa is a computer science student who builds web apps, games and useful tools.">
+  <meta name="theme-color" content="#f4f2f3">
+  <link rel="canonical" href="https://orayda718.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Orayda Shagifa">
+  <meta property="og:description" content="Web apps, games and useful tools, in a garden grown from code.">
+  <meta property="og:url" content="https://orayda718.github.io/">
+  <meta property="og:image" content="https://orayda718.github.io/assets/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/gradientHeart.png">
+  <link rel="preload" href="fonts/kalnia.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/main.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to projects</a>
+  <canvas id="garden" aria-hidden="true"></canvas>
+  <div class="lens" id="lens" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="lens-name"></span><span class="lens-look"></span></div>
 
-    <!-- Title -->
-    <title>Orayda Shagifa</title>
+  <header class="bar">
+    <a class="bar-name" href="#top">Orayda Shagifa</a>
+    <nav aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#work">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
 
-    <!-- png Logo -->
-    <link rel="icon" type="image/png" href="./assets/gradientHeart.png" />
-
-    <!-- primary-theme color -->
-    <meta name="theme-color" content="#faaca8" />
-
-    <!-- link tags -->
-    <link rel="preload" as="style" href="./css/main.css" />
-    <link rel="stylesheet" href="./css/main.css" />
-
-    <!-- FontAwesome Icons link -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css"
-      integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script defer src="./javascript/scrollreveal.min.js"></script>
-    <script
-      defer
-      type="text/javascript"
-      src="./javascript/scrollveal.js"
-    ></script>
-  </head>
-
-  <body>
-    <!-- Hero Section -->
-    <div id="hero">
-      <section class="container">
-        <h1 class="hero-title">
-          Hi, my name is
-          <span class="text-color-main name">Orayda Shagifa</span>
-          <br />
-          I'm a Computer Science Student.
-        </h1>
-        <p class="hero-cta">
-          <a class="cta-btn cta-btn--hero" href="#contact">Get in touch</a>
-        </p>
-      </section>
-      <a href="#about" class="scroll-down-link" aria-label="scroll-down">
-        <div class="scroll-down"></div>
-      </a>
-    </div>
-    <!-- /END Hero Section -->
-
-    <!-- About Section -->
-    <section id="about">
-      <div class="container">
-        <h2 class="section-title">About Me</h2>
-        <div class="row about-wrapper">
-          <div class="about-wrapper__image">
-            <img
-              class="img-fluid"
-              src="./assets/avatar.png"
-              alt="Profile Image"
-              width="450"
-              height="350"
-            />
-          </div>
-          <div class="about-wrapper__info">
-            <p class="about-wrapper__info-text">
-              I'm Orayda Shagifa, a computer science student passionate about building 
-              impactful software solutions. With experience in Python, JavaScript, and web development 
-              frameworks, I've developed projects ranging from an Instagram followers analyzer to a 
-              financial literacy game for children.
-            </p>
-            <p class="about-wrapper__info-text">
-              I thrive in collaborative environments, as demonstrated 
-              by my contributions to various team-based projects. I'm also skilled in design and content 
-              creation, with experience managing social media and website development. I'm always excited 
-              to explore new technologies and take on challenging projects that make a difference.
-            </p>
-            <span class="about-wrapper__cta">
-              <a href="https://www.linkedin.com/in/orayda-shagifa/" 
-              class="cta-btn cta-btn--resume"
-              target="_blank"
-              rel="noopener noreferrer">Connect on LinkedIn</a>
-            </span>
-          </div>
-        </div>
+  <main>
+    <section class="hero paper" id="top">
+      <h1 class="name" aria-label="Orayda Shagifa"><span class="line" aria-hidden="true">Orayda</span><span class="line" aria-hidden="true">Shagifa</span></h1>
+      <div class="hero-note">
+        <p>I’m a computer science student. I build web apps, games and useful tools.</p>
+        <a class="link" href="#work">See my projects</a>
       </div>
     </section>
-    <!-- /END About Section -->
 
-    <!--Projects Section-->
-    <section id="projects">
-      <div class="container">
-        <div class="project-wrapper">
-          <h2 class="section-title dark-blue-text">Projects</h2>
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">
-                Instagram Followers Analyzer
-              </h3>
-              <p class="project-wrapper__text-info">
-                A web application that allows users to upload their Instagram
-                followers.json and following.json files to analyze and identify
-                users they are following who are not following them back.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://nonfollowerchecker.onrender.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Live Demo</a
-                >
-                <a
-                  href="https://github.com/orayda718/NonFollowerChecker"
-                  target="_blank"
-                  class="cta-btn text-color-main"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a
-                href="https://github.com/orayda718/NonFollowerChecker"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/instafollowers.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Cashier Challenge</h3>
-              <p class="project-wrapper__text-info">
-                Cashier Challenge is an educational game for children (ages 8-12) to learn financial literacy and arithmetic. The game simulates a cashier's role, requiring players to manage transactions, calculate change, and handle money.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://www.youtube.com/watch?v=CtWfbfK8n4Q"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Video Demo</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="https://www.youtube.com/watch?v=CtWfbfK8n4Q" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/cashiercallenge.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Label Generator</h3>
-              <p class="project-wrapper__text-info">
-                This Python project generates custom labels based on data from
-                an Excel file. The labels include details such as price, lot
-                number, car model, VIN, miles, and a code. Additionally, a
-                custom logo is placed at the bottom-left corner of each label.
-                The generated labels are stored in a time-stamped folder for
-                easy organization.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://github.com/orayda718/LabelGenerator"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a
-                href="https://github.com/orayda718/LabelGenerator"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/labelgenerator.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">QueryMind</h3>
-              <p class="project-wrapper__text-info">
-                QueryMind allows users to provide personal learning materials (i.e. notes) that they would like to review. Then, the user can input their inquiries about the material, ask for a summary of the content or request practice questions to help consolidate their learning. By tailoring this information to user-specified material, this approach can help students supplement their learning and streamline their revision of concepts relevant to their course material within in larger subject area.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://drive.google.com/file/d/1236j0btYxA7TZPHg3v2wwyYG8gO8MxLE/view"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Video Demo</a
-                >
-                <a href="https://github.com/pmagbor/QueryMind" target="_blank" class="cta-btn text-color-main"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="https://github.com/pmagbor/QueryMind" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/querymind.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
-
-          <!-- Each .row is a project -->
-          <article class="row">
-            <div class="project-wrapper__text">
-              <h3 class="project-wrapper__text-title">Weather App</h3>
-              <p class="project-wrapper__text-info">
-                A simple web application that allows users to check the current weather conditions in any city around the world. The app uses the OpenWeather API to fetch real-time weather data.
-              </p>
-              <div class="project-wrapper__text-btns">
-                <a
-                  href="https://orayda718.github.io/weatherApp/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="cta-btn cta-btn--hero cta-btn--projects"
-                  >Live Demo</a
-                >
-                <a href="https://github.com/orayda718/weatherApp" target="_blank" class="cta-btn text-color-main"
-                  >Source Code</a
-                >
-              </div>
-            </div>
-
-            <div class="project-wrapper__image">
-              <a href="https://orayda718.github.io/weatherApp/" target="_blank" rel="noopener noreferrer">
-                <div class="thumbnail rounded">
-                  <img
-                    src="./assets/weatherapp.png"
-                    class="img-fluid"
-                    alt="Project Image"
-                    width="1366"
-                    height="767"
-                  />
-                </div>
-              </a>
-            </div>
-          </article>
-          <!-- /END Project -->
+    <section class="about paper" id="about">
+      <h2 class="statement">I like making things that work well and look like someone cared.</h2>
+      <figure class="portrait">
+        <div class="portrait-frame">
+          <img src="assets/avatar.webp" width="760" height="760" alt="Orayda’s avatar: a person in a black hijab and round glasses, behind a laptop" loading="lazy">
+          <canvas aria-hidden="true"></canvas>
         </div>
+      </figure>
+      <div class="about-text">
+        <p>I work mostly in Python, JavaScript and web frameworks. So far that has meant an Instagram follower analyzer, a study helper, and a game that teaches kids about money.</p>
+        <p>I do my best work on a team. I also design, make content, and have run social media accounts and websites. I’m always up for a new technology or a harder problem.</p>
+        <a class="link" href="https://www.linkedin.com/in/orayda-shagifa/" target="_blank" rel="noopener">Connect on LinkedIn</a>
       </div>
     </section>
-    <!-- End Projects Section -->
 
-    <!-- Contact Section -->
-    <section id="contact">
-      <div class="container">
-        <h2 class="section-title">Contact</h2>
-        <div class="contact-wrapper">
-          <p class="contact-wrapper__text">Interested in working together? Feel free to reach out!</p>
-          <a href="mailto:oraydashagifa@gmail.com" class="cta-btn cta-btn--resume">Email Me</a>
+    <section class="work film" id="work" aria-labelledby="work-title">
+      <svg class="lace" aria-hidden="true" width="100%" height="64"><defs><pattern id="lace" width="64" height="64" patternUnits="userSpaceOnUse">
+        <path fill-rule="evenodd" d="M0 64V30C4 30 7 27 8 22C10 12 20 5 32 5S54 12 56 22C57 27 60 30 64 30V64ZM32 14a4 4 0 1 0 .01 0ZM19.500 19a3.200 3.200 0 1 0 .01 0ZM44.500 19a3.200 3.200 0 1 0 .01 0ZM32 28c-5 5-5 11 0 17c5-6 5-12 0-17ZM21 33c0 6 3 10 9 12c0-6-3-10-9-12ZM43 33c0 6-3 10-9 12c0-6 3-10 9-12ZM11 33a2.500 2.500 0 1 0 .01 0ZM53 33a2.500 2.500 0 1 0 .01 0ZM0 42a3 3 0 0 1 0 6ZM64 42a3 3 0 0 0 0 6ZM10 50a2 2 0 1 0 .01 0ZM54 50a2 2 0 1 0 .01 0Z"/></pattern></defs><rect width="100%" height="64" fill="url(#lace)"/></svg>
+      <div class="stage">
+        <h2 class="work-title" id="work-title">Projects</h2>
+        <div class="projects">
+
+          <article class="project" data-flower="anemone" data-dense=".8" data-print="rhinestone" data-tint="pearl">
+            <div class="project-text">
+              <h3>Instagram Followers Analyzer</h3>
+              <p>Upload your followers and following files from Instagram, and this web app shows you who isn’t following you back.</p>
+              <p class="project-links"><a class="link" href="https://nonfollowerchecker.onrender.com/" target="_blank" rel="noopener">Try it</a><a class="link" href="https://github.com/orayda718/NonFollowerChecker" target="_blank" rel="noopener">View the code</a></p>
+            </div>
+            <a class="plate" href="https://nonfollowerchecker.onrender.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/instafollowers.webp" width="1366" height="768" alt="" loading="lazy"></a>
+          </article>
+
+          <article class="project" data-flower="poppy" data-dense=".9" data-print="pixel" data-tint="ember">
+            <div class="project-text">
+              <h3>Cashier Challenge</h3>
+              <p>A game that teaches kids aged 8 to 12 about money. They run the till: ring up items, handle cash and work out the change.</p>
+              <p class="project-links"><a class="link" href="https://www.youtube.com/watch?v=CtWfbfK8n4Q" target="_blank" rel="noopener">Watch the demo</a></p>
+            </div>
+            <a class="plate" href="https://www.youtube.com/watch?v=CtWfbfK8n4Q" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/cashiercallenge.webp" width="1400" height="776" alt="" loading="lazy"></a>
+          </article>
+
+          <article class="project" data-flower="tulip" data-dense=".42" data-print="scan" data-tint="pearl">
+            <div class="project-text">
+              <h3>Label Generator</h3>
+              <p>A Python tool that turns an Excel sheet of cars into print-ready labels with price, lot number, model, VIN, mileage and logo, filed into a dated folder.</p>
+              <p class="project-links"><a class="link" href="https://github.com/orayda718/LabelGenerator" target="_blank" rel="noopener">View the code</a></p>
+            </div>
+            <a class="plate" href="https://github.com/orayda718/LabelGenerator" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/labelgenerator.webp" width="1366" height="768" alt="" loading="lazy"></a>
+          </article>
+
+          <article class="project" data-flower="lily" data-dense=".6" data-print="ascii" data-tint="glow">
+            <div class="project-text">
+              <h3>QueryMind</h3>
+              <p>Give it your own notes, then ask questions, get a summary or generate practice questions. It answers from your material, so revision stays on your course.</p>
+              <p class="project-links"><a class="link" href="https://drive.google.com/file/d/1236j0btYxA7TZPHg3v2wwyYG8gO8MxLE/view" target="_blank" rel="noopener">Watch the demo</a><a class="link" href="https://github.com/pmagbor/QueryMind" target="_blank" rel="noopener">View the code</a></p>
+            </div>
+            <a class="plate" href="https://drive.google.com/file/d/1236j0btYxA7TZPHg3v2wwyYG8gO8MxLE/view" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/querymind.webp" width="1400" height="787" alt="" loading="lazy"></a>
+          </article>
+
+          <article class="project" data-flower="hibiscus" data-dense=".95" data-print="contour" data-tint="blush">
+            <div class="project-text">
+              <h3>Weather App</h3>
+              <p>Search any city and see its weather right now, with temperature, humidity and wind from the OpenWeather API.</p>
+              <p class="project-links"><a class="link" href="https://orayda718.github.io/weatherApp/" target="_blank" rel="noopener">Try it</a><a class="link" href="https://github.com/orayda718/weatherApp" target="_blank" rel="noopener">View the code</a></p>
+            </div>
+            <a class="plate" href="https://orayda718.github.io/weatherApp/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/weatherapp.webp" width="1366" height="768" alt="" loading="lazy"></a>
+          </article>
+
         </div>
+        <ol class="index" aria-label="Jump to a project"></ol>
       </div>
     </section>
-    <!-- END Contact Section -->
 
-    <!-- Footer Section -->
-    <footer class="footer">
-      <div class="container">
-        <a href="#hero" class="back-to-top" aria-label="go back to top">
-          <i class="fa fa-angle-up fa-2x" aria-hidden="true"></i>
-        </a>
-        <div class="social-links">
-          <a
-            href="https://www.linkedin.com/in/orayda-shagifa/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="linkedin"
-          >
-            <i class="fa-brands fa-linkedin"></i>
-          </a>
-          <a
-            href="https://github.com/orayda718"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="github"
-          >
-            <i class="fa-brands fa-github"></i>
-          </a>
-          <a
-            href="https://codepen.io/orayda-shagifa/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="codepen"
-          >
-            <i class="fa-brands fa-codepen"></i>
-          </a>
-        </div>
-        <hr />
-        <p class="footer__text">
-          &copy; <span id="year"></span> - Website by Orayda Shagifa
-        </p>
+    <section class="contact paper" id="contact">
+      <svg class="lace lace-down" aria-hidden="true" width="100%" height="64"><rect width="100%" height="64" fill="url(#lace)"/></svg>
+      <form class="grow" id="grow">
+        <h2 class="statement">Every name grows its own flower.</h2>
+        <label for="your-name">Type yours</label>
+        <input id="your-name" name="name" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Orayda">
+        <p class="grow-note" id="grow-note" role="status"></p>
+        <button class="link" type="button" id="save">Save the picture</button>
+      </form>
+      <div class="hello">
+        <h2>Want to work together?</h2>
+        <a class="mail" href="mailto:oraydashagifa@gmail.com">oraydashagifa<wbr>@gmail.com</a>
+        <ul>
+          <li><a class="link" href="https://www.linkedin.com/in/orayda-shagifa/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a class="link" href="https://github.com/orayda718" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a class="link" href="https://codepen.io/orayda-shagifa/" target="_blank" rel="noopener">CodePen</a></li>
+        </ul>
       </div>
-    </footer>
-    <!-- END Footer Section -->
-
-    <script>
-      document.getElementById("year").textContent = new Date().getFullYear();
-    </script>
-    <script src="./javascript/vanilla-tilt.min.js"></script>
-    <script type="text/javascript" src="./javascript/valtilt.js"></script>
-  </body>
+      <footer>
+        <p>Website by Orayda Shagifa. The flowers are drawn live in your browser.</p>
+        <a class="link" href="#top">Back to top</a>
+      </footer>
+    </section>
+  </main>
+</body>
 </html>

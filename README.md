@@ -1,39 +1,34 @@
-# Portfolio Website - Orayda Shagifa
+# Orayda Shagifa's portfolio
 
-Welcome to my portfolio website, showcasing my journey and projects in computer science and web development.
+Live at [orayda718.github.io](https://orayda718.github.io/).
 
-## Live Preview
+A one-page portfolio where every flower is drawn live in the browser. There are no flower images, no libraries and no build step.
 
-You can view the website live at: [https://orayda718.github.io/](https://orayda718.github.io/)
+## How it works
 
-## About
+- `js/garden.js` grows the flowers. Petals, stems and stamens are drawn with WebGL2 as sheer layers that absorb light, like an X-ray. A second pass then prints them as an X-ray, halftone, rhinestones, pixels, scanlines, ASCII or contour lines.
+- `js/main.js` runs the page: where each flower stands, the frame that follows the cursor, the project stage, the butterfly, and the flower grown from a typed name.
+- `css/main.css` holds the layout, type and colours.
 
-This portfolio highlights my skills and projects as a computer science student with a passion for building impactful software solutions. The site features an introduction section, a detailed "About Me" section, a showcase of my selected projects, and contact information for further inquiries.
+The page respects reduced-motion settings, and still shows all its content without WebGL or JavaScript.
 
-## Features
+## Run it locally
 
-- **Responsive Design**: The website is mobile-friendly and optimized for different screen sizes.
-- **Scroll Animations**: Scroll animations powered by ScrollReveal enhance the user experience.
-- **Project Showcase**: Highlights my top projects with links to live demos and source code.
-- **Contact Section**: Includes my email and social media links for easy reach.
-- **Scroll and Tilt Effects**: Interactive elements with smooth tilt effects using VanillaTilt.
+```
+python3 -m http.server
+```
 
-## Project Highlights
+Then open http://localhost:8000. Opening `index.html` directly won't work, because browsers block JavaScript modules from `file://`.
 
-The **Projects** section includes some of my key work:
-- **Instagram Followers Analyzer**: Analyzes Instagram followers for non-followers.
-- **Cashier Challenge Game**: An educational game promoting financial literacy.
-- **Label Generator**: A tool to create and organize custom labels.
-- **QueryMind**: A study aid for personalized content review.
-- **Weather App**: Fetches and displays real-time weather data for any city.
+## Add or change a project
 
-## Technologies Used
+Each project is an `<article class="project">` in `index.html`. Set its look with these attributes:
 
-- **HTML, CSS, JavaScript**: Core front-end technologies.
-- **ScrollReveal.js**: For animated reveals on scroll.
-- **VanillaTilt.js**: For tilt effects on project images.
-- **FontAwesome**: Icons used for social media links.
+- `data-flower`: `poppy`, `anemone`, `lily`, `tulip`, `orchid` or `hibiscus`
+- `data-print`: `xray`, `halftone`, `rhinestone`, `pixel`, `scan`, `ascii` or `contour`
+- `data-tint`: `glow`, `pearl`, `blush` or `ember`
+- `data-dense`: how solid the petals are, around `0.4` to `1`
 
----
+## Fonts
 
-Thank you for visiting my portfolio! If you have any questions, feel free to reach out via the contact section.
+Kalnia and Host Grotesk, both under the SIL Open Font License (copies in `fonts/`).
