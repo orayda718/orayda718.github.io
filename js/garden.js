@@ -414,7 +414,8 @@ export class Garden {
       if (Math.max(head[1] + m, root[1]) < 0 || Math.min(head[1] - m, root[1]) > h || Math.max(head[0] + m, root[0]) < 0 || Math.min(head[0] - m, root[0]) > w) continue;
       const roll = f.roll - f.ox * .0035, R = rot(f.yaw + f.ox * .002, f.tilt + f.oy * .003, roll);
       const len = Math.hypot(head[0] - root[0], head[1] - root[1]), ax = [R[3], -R[4]];
-      const curve = [root, [root[0] + f.bend * len * .3, root[1] + (head[1] - root[1]) * .4], [head[0] - ax[0] * len * .34, head[1] - ax[1] * len * .34 + len * .06], head];
+      const via = f.via?.map(p => [p[0] + f.ox * .5 - ox, p[1] + f.oy * .5 - oy]); // a stem can be led along its own path
+      const curve = via ? [root, ...via, head] : [root, [root[0] + f.bend * len * .3, root[1] + (head[1] - root[1]) * .4], [head[0] - ax[0] * len * .34, head[1] - ax[1] * len * .34 + len * .06], head];
       const tip = f.stem ? bez(curve, f.grow) : head;
       list.push({ f, head: tip, R, curve, near: head[1] + m > 0 && head[1] - m < h });
     }
