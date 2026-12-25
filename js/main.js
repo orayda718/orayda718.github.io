@@ -100,7 +100,7 @@ function bar() {
 
 function start() {
   document.documentElement.classList.add('live');
-  let clock = 0, last = 0, dirty = true, slow = 0, frames = 0;
+  let clock = 0, last = 0, dirty = true;
   const work = $('#work'), about = $('#about'), hero = $('#top'), contact = $('#contact'), stage = $('.stage');
   const projects = $$('.project').map(el => ({ el, kind: el.dataset.flower, species: SPECIES[el.dataset.flower], print: PRINT[el.dataset.print], tint: TINT[el.dataset.tint], dense: +el.dataset.dense || 1, title: $('h3', el).textContent }));
   work.style.height = `${projects.length * 95 + 5}svh`;
@@ -152,8 +152,8 @@ function start() {
     const n = $('.name').getBoundingClientRect(); name = { top: n.top + sy, left: n.left, right: n.right, edge: parseFloat(getComputedStyle($('.bar')).paddingLeft) };
 
     // The two big flowers bloom from the end of each word. The others stand behind them, clear of the name.
-    const F = tops.hero, ends = $$('.word > g').map((g, i) => { const m = g.getScreenCTM(), [x, y] = [[3761, -148], [4985, 1021]][i]; return [m.a * x + m.e, m.d * y + m.f + sy, m.a]; });
-    const U = small ? Math.min(W * .9, name.top * .8) : Math.min(W * .56, F * .98), pen = ends[0][2] * 12.5;
+    const F = tops.hero, ends = $$('.word > g').map((g, i) => { const m = g.getScreenCTM(), [x, y] = [[3768, -170], [4993, 1000]][i]; return [m.a * x + m.e, m.d * y + m.f + sy, m.a]; });
+    const U = small ? Math.min(W * .9, name.top * .8) : Math.min(W * .56, F * .98), pen = ends[0][2] * 14;
     const X = small ? x => x * W : x => W - (1 - x) * Math.max(W * .62, F) / .62; // keep the bouquet together on very wide or tall windows
     const Y = small ? y => y * name.top / .56 : y => y * F;
     // x, y, size, then the points that lead the stem: from the pen, or from the ground and up
@@ -278,16 +278,26 @@ function start() {
     }
   }
 
+  /* ---- if the graphics card struggles, draw fewer pixels ---- */
+  // A browser that saves battery also runs slowly, but there fewer pixels don't help. Then the sharpness comes back.
+  let gaps = [], trial = null, settled = false;
+  const sharpen = q => { garden.quality = q; garden.resize(garden.w, garden.h); };
+  function tune(gap) {
+    if (settled || gaps.push(gap) < 90) return;
+    const usual = gaps.sort((a, b) => a - b)[45]; gaps = [];
+    if (trial && usual > trial.usual * .85) { sharpen(trial.quality); settled = true; return; }
+    trial = null; if (usual > .026 && garden.quality > 1) { trial = { usual, quality: garden.quality }; sharpen(garden.quality > 1.5 ? 1.5 : 1); }
+  }
+
   /* ---- frame ---- */
   const open = (f, from, len) => ease((clock - from) / len);
   function frame(ms) {
     requestAnimationFrame(frame);
-    const now = ms / 1000, dt = Math.min(.05, now - last || .016); last = now;
+    const now = ms / 1000, gap = now - last, dt = Math.min(.05, gap || .016); last = now;
     if (document.hidden) return;
     if (calm && !dirty && scrollY === frame.y) return;
     dirty = false; frame.y = scrollY; clock += dt;
-    // If the graphics card struggles, draw fewer pixels.
-    if (clock > 2 && !calm) { slow += dt > .026 ? 1 : 0; if (++frames === 90) { if (slow > 45 && garden.quality > 1) { garden.quality = garden.quality > 1.5 ? 1.5 : 1; garden.resize(garden.w, garden.h); } frames = slow = 0; } }
+    if (clock > 2 && !calm) tune(gap);
 
     const y = scrollY, t = calm ? 99 : clock;
     for (const f of heroFlowers) { f.grow = ease((t - f.delay * (f.ink ? 1 : .5)) / 1.9); f.bloom = ease((t - f.delay - .75) / 2.6); }

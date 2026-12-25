@@ -123,7 +123,7 @@ vec2 stamen(float t,float id){
 }
 void main(){
   float t=aTS.x, id=float(gl_InstanceID), w; vec2 p,q;
-  if(uKind==0){ float g=t*uGrow; p=stem(g); q=stem(g+.004); w=mix(uWide.x,uWide.y,g); w*=(smoothstep(1.02,.97,t)*.4+.6)*mix(mix(.35,.8,uInk),1.,smoothstep(0.,.12,g)); }
+  if(uKind==0){ float g=t*uGrow; p=stem(g); q=stem(g+.004); w=mix(uWide.x,uWide.y,g); w*=(smoothstep(1.02,.97,t)*.4+.6)*mix(mix(.35,.5,uInk),1.,smoothstep(0.,.12,g)); }
   else { p=stamen(t,id); q=stamen(t+.01,id);
     float head=smoothstep(.8,.9,t)*smoothstep(1.03,.95,t);
     w=(uStamen.z+uStamen.w*head)*uScale; }
