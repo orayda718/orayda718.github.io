@@ -7,8 +7,8 @@ A one-page portfolio where every flower is drawn live in the browser. There are 
 ## How it works
 
 - `js/garden.js` grows the flowers. Petals, stems and stamens are drawn with WebGL2 as sheer layers that absorb light, like an X-ray. A second pass prints them as an X-ray, halftone, rhinestones, pixels, scanlines, ASCII or contour lines, and bends them behind the glass buttons.
-- `js/main.js` runs the page: where each flower stands, the big project flower that changes as you scroll, the picture viewer, the glass bead that is the pointer, and the butterfly.
-- `js/ink.js` holds the pen strokes behind the name on the landing page, so it can write itself. The letters are outlines in `index.html`. The last stroke of each word carries on as the stem of a flower.
+- `js/main.js` runs the page: where each flower stands, the big project flower that changes as you scroll, the picture viewer, the glass bead that is the pointer, the frame that shows a flower as another print when you point at it, and the butterfly.
+- `js/ink.js` holds the pen strokes behind the name on the landing page, so it can write itself. The letters are outlines in `index.html`.
 - `assets/work/` holds the project pictures, and `assets/icon.svg` is the favicon.
 - `css/main.css` holds the layout, type, colours and the light on the glass.
 

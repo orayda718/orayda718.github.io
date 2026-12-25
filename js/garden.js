@@ -106,7 +106,7 @@ layout(location=0) in vec2 aTS;            // t along, s across
 uniform vec2 uView; uniform float uTime;
 uniform int uKind;                         // 0: stem in page pixels, 1: stamens in flower space
 uniform vec2 uP[4]; uniform vec2 uWide;    // stem: width at root and head
-uniform float uGrow, uInk;
+uniform float uGrow;
 uniform vec2 uHead; uniform float uScale, uBloom, uSeed; uniform mat3 uRot;
 uniform vec4 uStamen;                      // length, spread, thread width, anther width
 out float vS, vT, vPx;
@@ -123,7 +123,7 @@ vec2 stamen(float t,float id){
 }
 void main(){
   float t=aTS.x, id=float(gl_InstanceID), w; vec2 p,q;
-  if(uKind==0){ float g=t*uGrow; p=stem(g); q=stem(g+.004); w=mix(uWide.x,uWide.y,g); w*=(smoothstep(1.02,.97,t)*.4+.6)*mix(mix(.35,.5,uInk),1.,smoothstep(0.,.12,g)); }
+  if(uKind==0){ float g=t*uGrow; p=stem(g); q=stem(g+.004); w=mix(uWide.x,uWide.y,g); w*=(smoothstep(1.02,.97,t)*.4+.6)*mix(.35,1.,smoothstep(0.,.12,g)); }
   else { p=stamen(t,id); q=stamen(t+.01,id);
     float head=smoothstep(.8,.9,t)*smoothstep(1.03,.95,t);
     w=(uStamen.z+uStamen.w*head)*uScale; }
@@ -135,13 +135,12 @@ void main(){
 
 const THREAD_FS = `#version 300 es
 precision highp float; precision highp int;
-in float vS, vT, vPx; uniform float uDense; uniform vec3 uTint; uniform int uKind; uniform float uInk; out vec4 o;
+in float vS, vT, vPx; uniform float uDense; uniform vec3 uTint; uniform int uKind; out vec4 o;
 void main(){
   float d=abs(vS)*vPx, r=vPx-1., cover=smoothstep(r+.9,r-.4,d);
   float s=min(d/max(r,.6),1.);
-  if(uKind==0) cover*=max(uInk,smoothstep(0.,.16,vT));
+  if(uKind==0) cover*=smoothstep(0.,.16,vT);
   float tube=uKind==0 ? .55+.95*pow(s,5.)+.25*smoothstep(.25,.0,abs(vS+.15)) : 1.5;
-  if(uKind==0) tube=mix(tube,2.15,uInk*smoothstep(.8,.15,vT));   // it leaves the pen as ink and turns sheer
   o=vec4((1.-exp(-tube*uDense*uTint))*cover,1.);
 }`;
 
@@ -152,9 +151,9 @@ const PRINT_FS = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D uFilm, uGlyphs; uniform vec2 uRes; uniform float uDpr, uTime, uGlyphN;
 const int BANDS=12, PANES=14;
-uniform float uBandY[BANDS]; uniform int uBandMode[BANDS]; uniform float uBandFilm[BANDS];
+uniform float uBandY[BANDS]; uniform int uBandMode[BANDS]; uniform int uBandAlt[BANDS]; uniform float uBandFilm[BANDS];
 uniform vec4 uPane[PANES]; uniform int uPanes;   // the glass buttons: x, y, width, height
-uniform float uFade;
+uniform float uFade; uniform vec4 uLens;            // the frame over a flower, where it shows as another print
 out vec4 o;
 ${NOISE}
 vec3 film(vec2 px,float cell){ return textureLod(uFilm,px/uRes,max(0.,log2(cell)-.6)).rgb; }
@@ -163,7 +162,7 @@ vec3 ink(vec3 c,float l){ return c/max(l,.02)*mix(.62,.97,smoothstep(.05,.7,l));
 vec3 develop(int m, vec2 px){
   if(m==0) return textureLod(uFilm,px/uRes,0.).rgb;
   if(m==1){ float s=6.*uDpr; vec2 id=floor(px/s); vec3 c=film((id+.5)*s,s); float l=peak(c);
-    float r=sqrt(smoothstep(.03,.95,l))*.68*s, d=length(px-(id+.5)*s);
+    float r=sqrt(smoothstep(.03,.95,l))*.56*s, d=length(px-(id+.5)*s);
     return ink(c,l)*smoothstep(r+.6*uDpr,r-.6*uDpr,d)*step(.06,l); }
   if(m==2){ float s=6.5*uDpr; vec2 id=floor(px/s); vec3 c=film((id+.5)*s,s); float l=peak(c);
     vec3 e=film((id+vec2(1.5,.5))*s,s), f=film((id+vec2(.5,1.5))*s,s);
@@ -216,7 +215,8 @@ vec3 show(vec2 p, int m){
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y); int b=0;
   for(int i=1;i<BANDS;i++) if(p.y>=uBandY[i]) b=i;
-  vec3 c=show(p,uBandMode[b]);
+  vec2 l=p-uLens.xy; bool framed=l.x>0.&&l.y>0.&&l.x<uLens.z&&l.y<uLens.w;
+  vec3 c=show(p,framed?uBandAlt[b]:uBandMode[b]);
   // Between paper and film neither ink nor glow reads well, so the flowers melt away there.
   for(int i=1;i<BANDS;i++) if(abs(uBandFilm[i]-uBandFilm[i-1])>.5) c*=smoothstep(.12,.55,abs(p.y-uBandY[i])/uFade);
   o=vec4(suit(c,uBandFilm[b]>.5),1.);
@@ -274,7 +274,7 @@ const LEAF = L(1, [1, .2, .7, .85], [.4, .7, .9, .1], [.02, 4, 0, 0], [.9, .7, 0
 
 export const TINT = {
   // light: how strongly each channel is absorbed (reads as ink on pale paper)
-  rose: [.56, 1, .88], wine: [.38, 1, .8], smoke: [.94, 1, .97], mauve: [.72, 1, .9],
+  rose: [.56, 1, .88], wine: [.38, 1, .8], smoke: [.94, 1, .97], mauve: [.72, 1, .9], night: [1.5, 2, 1.85],
   // dark: what the negative glows on black
   glow: [1, .52, .64], pearl: [1, .86, .88], blush: [1, .68, .76], ember: [1, .3, .42],
 };
@@ -303,7 +303,7 @@ export class Flower {
   constructor(o) {
     Object.assign(this, {
       species: SPECIES.poppy, x: 0, y: 0, root: [0, 0], scale: 200, yaw: 0, tilt: .6, roll: 0, seed: .3, dense: 1,
-      tint: TINT.rose, stemTint: TINT.smoke, stem: 1, stemWidth: [3.4, 2.2], bend: .4, leaves: [], ink: 0, bloom: 1, grow: 1,
+      tint: TINT.rose, stemTint: TINT.smoke, stem: 1, stemWidth: [3.4, 2.2], bend: .4, leaves: [], bloom: 1, grow: 1,
       visible: true, sway: 1, fixed: false,
     }, o);
     this.ox = this.oy = this.vx = this.vy = this.nod = this.vn = 0;
@@ -327,7 +327,7 @@ export class Garden {
     const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is not available');
     this.canvas = canvas; this.flowers = []; this.wings = []; this.quality = 2;
-    this.bands = [{ y: -1e6, mode: 0 }]; this.panes = []; this.fade = 1;
+    this.bands = [{ y: -1e6, mode: 0, alt: 1 }]; this.lens = [0, 0, 0, 0]; this.panes = []; this.fade = 1;
     this.petal = this.program(PETAL_VS, PETAL_FS); this.thread = this.program(THREAD_VS, THREAD_FS); this.print = this.program(PRINT_VS, PRINT_FS);
     this.petalGrid = this.grid(28, 34, (i, j) => [i * 2 - 1, 1 - (1 - j) ** 1.25]);
     this.stemGrid = this.grid(2, 56, (i, j) => [j, i * 2 - 1]);
@@ -425,7 +425,7 @@ export class Garden {
     gl.uniform2f(u.uView, w, h); gl.uniform1f(u.uTime, time); gl.bindVertexArray(this.stemGrid.vao);
     gl.uniform1i(u.uKind, 0);
     for (const { f, curve } of list) if (f.stem) {
-      gl.uniform2fv(u.uP, curve.flat()); gl.uniform2f(u.uWide, f.stemWidth[0], f.stemWidth[1]); gl.uniform1f(u.uGrow, f.grow); gl.uniform1f(u.uInk, f.ink);
+      gl.uniform2fv(u.uP, curve.flat()); gl.uniform2f(u.uWide, f.stemWidth[0], f.stemWidth[1]); gl.uniform1f(u.uGrow, f.grow);
       gl.uniform1f(u.uDense, .95 * f.stem); gl.uniform3fv(u.uTint, f.stemTint);
       gl.drawElements(gl.TRIANGLES, this.stemGrid.n, gl.UNSIGNED_SHORT, 0);
     }
@@ -464,13 +464,13 @@ export class Garden {
     gl.useProgram(this.print.p); u = this.print.u; gl.bindVertexArray(this.empty);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.glyphs); gl.uniform1i(u.uGlyphs, 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.film); gl.uniform1i(u.uFilm, 0);
-    const bands = this.bands.slice(0, BANDS); while (bands.length < BANDS) bands.push({ y: 1e9, mode: 0 });
+    const bands = this.bands.slice(0, BANDS); while (bands.length < BANDS) bands.push({ y: 1e9, mode: 0, alt: 0 });
     gl.generateMipmap(gl.TEXTURE_2D);
     const panes = this.panes.slice(0, PANES), boxes = new Float32Array(PANES * 4); panes.forEach((b, i) => boxes.set(b.map(v => v * this.dpr), i * 4));
     gl.uniform1i(u.uPanes, panes.length); gl.uniform4fv(u.uPane, boxes); gl.uniform1f(u.uFade, Math.max(1, this.fade) * this.dpr);
     gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, this.dpr); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uGlyphN, GLYPHS.length);
     gl.uniform1fv(u.uBandY, bands.map(b => (b.y - sy) * this.dpr));
-    gl.uniform1iv(u.uBandMode, bands.map(b => b.mode));
+    gl.uniform1iv(u.uBandMode, bands.map(b => b.mode)); gl.uniform1iv(u.uBandAlt, bands.map(b => b.alt)); gl.uniform4fv(u.uLens, this.lens.map(v => v * this.dpr));
     gl.uniform1fv(u.uBandFilm, bands.map(b => +!!b.film));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

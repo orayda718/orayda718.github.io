@@ -4,6 +4,7 @@ import INK from './ink.js';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const LOOKS = { xray: 'X-ray', halftone: 'halftone', rhinestone: 'rhinestones', pixel: 'pixels', scan: 'scanlines', ascii: 'ASCII', contour: 'contour lines' };
 
 writeName();
 const viewer = pictures();
@@ -112,10 +113,9 @@ function start() {
     li.append(b); index.append(li); p.button = b;
   });
 
-  // The first two flowers grow out of the last stroke of each word in the name.
   const heroFlowers = [
-    garden.add({ species: SPECIES.poppy, tint: TINT.rose, seed: .13, tilt: .72, roll: -.16, dense: .82, delay: 1.4, ink: 1, stemTint: TINT.smoke }),
-    garden.add({ species: SPECIES.lily, tint: TINT.wine, seed: .47, tilt: .86, roll: .24, dense: .74, delay: 2.4, ink: 1, stemTint: TINT.smoke }),
+    garden.add({ species: SPECIES.poppy, tint: TINT.rose, seed: .13, tilt: .72, roll: -.16, dense: .82, delay: .7 }),
+    garden.add({ species: SPECIES.lily, tint: TINT.wine, seed: .47, tilt: .86, roll: .24, dense: .74, delay: 1.2 }),
     garden.add({ species: SPECIES.poppy, tint: TINT.mauve, seed: .82, tilt: .5, roll: .3, dense: .8, delay: .2 }),
     garden.add({ species: SPECIES.tulip, tint: TINT.rose, seed: .64, tilt: .3, roll: -.32, dense: .78, delay: .9, leaves: [{ t: .45, size: .9, roll: -.9 }] }),
   ];
@@ -136,7 +136,7 @@ function start() {
     garden.add({ species: SPECIES.tulip, tint: TINT.mauve, seed: .55, tilt: .32, roll: -.22, dense: .8, leaves: [{ t: .35, size: .9, roll: .7 }] }),
   ];
   for (const f of closing) { f.bloom = f.grow = 0; f.stemWidth = [4.6, 2.4]; }
-  const fly = { on: true, x: innerWidth + 80, y: innerHeight * .4, scale: 34, flap: .4, dir: .3, tint: TINT.wine, vx: 0, vy: 0, rest: 0 }; garden.wings.push(fly);
+  const fly = { on: true, x: -90, y: innerHeight * .34, scale: 34, flap: .4, dir: .3, tint: TINT.wine, vx: 0, vy: 0, rest: 0, look: 0, goal: null }; garden.wings.push(fly);
 
   const letters = $$('.word path').map(el => ({ el, w: 0, x: 0, y: 0 }));
   let W, H, small, name = {}, tops = {}, fade = 0;
@@ -151,18 +151,17 @@ function start() {
     garden.fade = fade = $('.melt').offsetHeight;
     const n = $('.name').getBoundingClientRect(); name = { top: n.top + sy, left: n.left, right: n.right, edge: parseFloat(getComputedStyle($('.bar')).paddingLeft) };
 
-    // The two big flowers bloom from the end of each word. The others stand behind them, clear of the name.
-    const F = tops.hero, ends = $$('.word > g').map((g, i) => { const m = g.getScreenCTM(), [x, y] = [[3768, -170], [4993, 1000]][i]; return [m.a * x + m.e, m.d * y + m.f + sy, m.a]; });
-    const U = small ? Math.min(W * .9, name.top * .8) : Math.min(W * .56, F * .98), pen = ends[0][2] * 14;
+    // The flowers fill the top and the right. Their stems pass to the right of the name and never cross it.
+    const F = tops.hero;
+    const U = small ? Math.min(W * .9, name.top * .8) : Math.min(W * .56, F * .98);
     const X = small ? x => x * W : x => W - (1 - x) * Math.max(W * .62, F) / .62; // keep the bouquet together on very wide or tall windows
     const Y = small ? y => y * name.top / .56 : y => y * F;
-    // x, y, size, then the points that lead the stem: from the pen, or from the ground and up
+    // x, y, size, where the stem starts, and the two points that lead it
     const places = small
-      ? [[.4, .3, .46, [.3, -.5]], [.86, .43, .36, [.2, -.3]], [1, .17, .25, [1.24, .5], [1.2, .44], [1.08, .34]], [1.2, .5, .1, [1.3, .8], [1.2, .7], [1.2, .6]]]
-      : [[.6, .27, .47, [.4, -.33]], [.875, .47, .4, [.42, -.35]], [.88, .1, .27, [.98, 1.32], [1.04, .7], [.95, .36]], [.985, .87, .24, [.93, 1.32], [.95, 1.1], [.97, 1.02]]];
+      ? [[.4, .3, .46, [1.16, .6], [.98, .56], [.52, .56]], [.86, .43, .36, [1.16, .7], [1.08, .62], [.9, .6]], [1, .17, .25, [1.24, .5], [1.2, .44], [1.08, .34]], [1.2, .5, .1, [1.3, .8], [1.2, .7], [1.2, .6]]]
+      : [[.6, .27, .47, [.9, 1.32], [.885, .54], [.65, .62]], [.875, .47, .4, [.9, 1.32], [.86, .98], [.865, .75]], [.88, .1, .27, [.98, 1.32], [1.04, .7], [.95, .36]], [.985, .87, .24, [.93, 1.32], [.95, 1.1], [.97, 1.02]]];
     heroFlowers.forEach((f, i) => { const [x, y, k, ...stem] = places[i]; f.x = X(x); f.y = Y(y); f.scale = U * k;
-      if (f.ink) { const [ex, ey] = ends[i], d = Math.hypot(f.x - ex, f.y - ey), [ax, ay] = stem[0]; f.root = [ex, ey]; f.via = [[ex + d * ax, ey + d * ay], [f.x - Math.sin(f.roll) * d * .45, f.y + d * .45]]; f.stemWidth = [pen, pen * 1.7]; }
-      else { const [r, ...via] = stem.map(p => [X(p[0]), Y(p[1])]); f.root = r; f.via = via; f.stemWidth = small ? [2.6, 1.5] : [4.6, 2.3]; } });
+      const [r, ...via] = stem.map(p => [X(p[0]), Y(p[1])]); f.root = r; f.via = via; f.stemWidth = small ? [2.6, 1.5] : [4.8, 2.6]; });
     grass.forEach((g, i) => { const r = random(i * 77 + 5); g.x = X(.9 + .12 * r()); g.y = Y(small ? .2 + .3 * r() : .55 + .3 * r()); g.root = small ? [W * 1.05, Y(.5 + .3 * r())] : [X(.88 + .1 * r()), F * 1.3]; });
 
     const L = small ? Math.min(W * .48, H * .26) : Math.min(W * .21, H * .4), foot = tops.contact + contact.offsetHeight;
@@ -239,6 +238,28 @@ function start() {
     for (const f of shown) if (f.visible && f.bloom > .4) { const [a, b] = screen(f), d = Math.hypot(a - x, b - y) / (f.scale * reach); if (d < 1 && d < bd) { bd = d; best = f; } }
     return best;
   }
+  const altOf = y => { let r = garden.bands[0]; for (const b of garden.bands) if (y + scrollY >= b.y) r = b; return LOOKS[Object.keys(PRINT)[r.alt]]; };
+
+  // Over a flower a frame opens that shows it as another print. On touch screens it looks around by itself.
+  const lens = $('#lens'), box = { x: 0, y: 0, w: 0, a: 0, flower: null };
+  function updateLens(dt) {
+    let f = null, x, y;
+    if (viewer.open) f = null;
+    else if (fine) {
+      const over = mouse.seen && !document.elementFromPoint(mouse.x, mouse.y)?.closest('a,button,summary');
+      f = over ? nearest(mouse.x, mouse.y, .95) : null; if (f) { const [a, b] = screen(f); x = a + (mouse.x - a) * .55; y = b + (mouse.y - b) * .55; }
+    } else {
+      const seen = shown.filter(q => { const [a, b] = screen(q); return q !== star && q.visible && q.bloom > .7 && b > 60 && b < H - 60 && a > 40 && a < W - 70; });
+      f = seen[Math.floor(clock / 3.2) % seen.length]; if (f) { const [a, b] = screen(f); x = a + Math.sin(clock * .8) * f.scale * .21; y = b + Math.cos(clock * .63) * f.scale * .19; }
+    }
+    const k = calm ? 1 : 1 - Math.exp(-dt * 11);
+    if (f) { if (box.a < .02) Object.assign(box, { x, y, w: 0 }); box.x += (x - box.x) * k; box.y += (y - box.y) * k; box.w += (f.scale * (fine ? 1.05 : .95) - box.w) * k; }
+    box.a += ((f ? 1 : 0) - box.a) * (calm ? 1 : Math.min(1, dt * 9));
+    const left = box.x - box.w / 2, top = box.y - box.w / 2;
+    lens.className = `lens ${f ? 'is-on' : ''} ${onFilm(box.y) ? 'on-film' : ''}`; lens.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`; lens.style.width = lens.style.height = `${box.w.toFixed(1)}px`;
+    garden.lens = box.a > .05 ? [left, top, box.w, box.w] : [0, 0, 0, 0];
+    if (f) { const look = `in ${altOf(box.y)}`, [n, l] = lens.querySelectorAll('span'); if (n.textContent !== f.species.name) n.textContent = f.species.name; if (l.textContent !== look) l.textContent = look; }
+  }
 
   // The pointer is a small bead of glass. It stretches as it moves, and opens into a ring over things you can click.
   function updateDrop(dt) {
@@ -254,18 +275,31 @@ function start() {
   }
   const onFilm = y => { const v = y + scrollY; return viewer.open || v > tops.work - fade * .5 && v < tops.about - fade * .5 || v > tops.contact + contact.offsetHeight + fade * .5; };
 
-  /* ---- butterfly: visits whichever flower is on screen ---- */
+  /* ---- butterfly: flies from petal to petal, always in full view ---- */
+  // It lands on the rim of a flower, half over the pale page, where its wings stand out.
+  function perch() {
+    const edge = fly.scale * 1.5, spots = [];
+    for (const f of shown) if (f.visible && f.bloom > .6) for (let i = 0; i < 12; i++) {
+      const [a, b] = screen(f), turn = (i + Math.random()) / 12 * Math.PI * 2, x = a + Math.cos(turn) * f.scale * .95, y = b + Math.sin(turn) * f.scale * .85;
+      if (x < edge || x > W - edge || y < edge + 40 || y > H - edge || inName(x, y)) continue;
+      const crowd = shown.reduce((n, q) => { const [c, d] = screen(q); return n + (q !== f && q.visible && Math.hypot(c - x, d - y) < q.scale ? 1 : 0); }, 0);
+      spots.push({ f, dx: x - a, dy: y - b, score: Math.random() - crowd * 2 + Math.min(1, Math.hypot(x - fly.x, y - fly.y) / 500) });
+    }
+    return spots.sort((a, b) => b.score - a.score)[0] ?? null;
+  }
+  const inName = (x, y) => x < name.right + 50 && y + scrollY > name.top - 50 && y + scrollY < tops.hero;
+  // With no flower on screen it leaves, and comes back with the next one.
   function updateFly(dt) {
-    const y = scrollY, stops = shown.filter(f => f.visible && f.bloom > .6 && screen(f)[1] > H * .1 && screen(f)[1] < H * .92);
-    if (clock > fly.rest || !fly.goal || !stops.includes(fly.goal)) { const o = stops.filter(f => f !== fly.goal); fly.goal = o[Math.floor(Math.random() * o.length)] ?? stops[0]; fly.rest = clock + 7 + Math.random() * 6; fly.off = [Math.random() - .5, -.5 - Math.random() * .35]; }
-    let gx = W * 1.1, gy = H * .2; if (fly.goal) { const [a, b] = screen(fly.goal); gx = a + fly.off[0] * fly.goal.scale; gy = b + fly.off[1] * fly.goal.scale; }
-    fly.fixed = true; const dx = gx - fly.x, dy = gy - fly.y, d = Math.hypot(dx, dy), away = d > 26;
-    const wob = away ? 1 : 0, pull = Math.min(d, 260) * 1.5;
-    fly.vx += ((dx / (d + 1)) * pull + Math.sin(clock * 5.1) * 190 * wob - fly.vx * 2.4) * dt; fly.vy += ((dy / (d + 1)) * pull + Math.cos(clock * 6.7) * 230 * wob - fly.vy * 2.4) * dt;
-    fly.x += fly.vx * dt; fly.y += fly.vy * dt; if (y < H && fly.x < name.right + 40) fly.y = Math.min(fly.y, name.top - 50 - y); // never over the name
+    fly.scale = small ? 34 : clamp(W * .042, 48, 72); fly.fixed = true;
+    const at = fly.goal && screen(fly.goal.f), lost = !at || at[1] + fly.goal.dy < 60 || at[1] + fly.goal.dy > H - 30 || !fly.goal.f.visible;
+    if (clock > fly.rest || lost && clock > fly.look) { fly.goal = perch(); fly.rest = clock + 6 + Math.random() * 4; fly.look = clock + .4; }
+    const [a, b] = fly.goal ? screen(fly.goal.f) : [W + 140, H * .3], gx = a + (fly.goal?.dx ?? 0), gy = b + (fly.goal?.dy ?? 0);
+    const dx = gx - fly.x, dy = gy - fly.y, d = Math.hypot(dx, dy), away = d > 26, wob = away ? 1 : 0, pull = Math.min(d, 260) * 2.2;
+    fly.vx += ((dx / (d + 1)) * pull + Math.sin(clock * 5.1) * 230 * wob - fly.vx * 2.4) * dt; fly.vy += ((dy / (d + 1)) * pull + Math.cos(clock * 6.7) * 280 * wob - fly.vy * 2.4) * dt;
+    fly.x += fly.vx * dt; fly.y += fly.vy * dt;
     const want = away ? .75 + .72 * Math.sin(clock * 21) : .55 + .5 * Math.sin(clock * 1.7); fly.flap += (want - fly.flap) * Math.min(1, dt * 24);
     const dir = away ? clamp(fly.vx * .004, -1, 1) : fly.dir * .98 + .3 * .02; fly.dir += (dir - fly.dir) * Math.min(1, dt * 4);
-    fly.scale = small ? 26 : 42; fly.tint = onFilm(fly.y) ? TINT.glow : TINT.wine;
+    fly.tint = onFilm(fly.y) ? TINT.ember : TINT.night; // darker than any petal on paper, redder than any on film
   }
 
   // The ink of each letter swells as the cursor comes near.
@@ -300,7 +334,7 @@ function start() {
     if (clock > 2 && !calm) tune(gap);
 
     const y = scrollY, t = calm ? 99 : clock;
-    for (const f of heroFlowers) { f.grow = ease((t - f.delay * (f.ink ? 1 : .5)) / 1.9); f.bloom = ease((t - f.delay - .75) / 2.6); }
+    for (const f of heroFlowers) { f.grow = ease((t - f.delay * .5) / 1.9); f.bloom = ease((t - f.delay - .75) / 2.6); }
     for (const g of grass) g.grow = ease((t - g.delay * .6) / 2.4);
     updateStar(dt, now); updateSpots(dt);
     for (const f of closing) { const g = y + H * .92 > f.y ? 1 : 0; f.grow += (g - f.grow) * (calm ? 1 : 1 - Math.exp(-dt * 2.2)); f.bloom += ((f.grow > .7 ? g : 0) - f.bloom) * (calm ? 1 : 1 - Math.exp(-dt * 1.7)); }
@@ -314,13 +348,13 @@ function start() {
     if (!calm) updateFly(dt); else fly.on = false;
     // Each part of the page develops the film as a different print.
     garden.bands = [
-      { y: -1e6, mode: PRINT.xray },
-      { y: tops.work - fade * .5, mode: look, film: true },
-      { y: tops.about - fade * .5, mode: PRINT.halftone },
-      { y: tops.contact, mode: PRINT.xray },
-      { y: tops.contact + contact.offsetHeight + fade * .5, mode: PRINT.xray, film: true },
+      { y: -1e6, mode: PRINT.xray, alt: PRINT.halftone },
+      { y: tops.work - fade * .5, mode: look, alt: look ? PRINT.xray : PRINT.halftone, film: true },
+      { y: tops.about - fade * .5, mode: PRINT.halftone, alt: PRINT.xray },
+      { y: tops.contact, mode: PRINT.xray, alt: PRINT.rhinestone },
+      { y: tops.contact + contact.offsetHeight + fade * .5, mode: PRINT.xray, alt: PRINT.halftone, film: true },
     ];
-    updateGlass(); updateDrop(dt); updateLetters();
+    updateGlass(); updateLens(dt); updateDrop(dt); updateLetters();
     garden.render(calm ? 1 : clock, 0, y);
   }
 
