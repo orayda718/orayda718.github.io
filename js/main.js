@@ -152,17 +152,17 @@ function start() {
     const n = $('.name').getBoundingClientRect(); name = { top: n.top + sy, left: n.left, right: n.right, edge: parseFloat(getComputedStyle($('.bar')).paddingLeft) };
 
     // The flowers fill the top and the right. Their stems pass to the right of the name and never cross it.
-    const F = tops.hero;
+    const F = tops.hero, ground = (tops.work - fade * .3) / F; // the stems run down past the intro
     const U = small ? Math.min(W * .9, name.top * .8) : Math.min(W * .56, F * .98);
     const X = small ? x => x * W : x => W - (1 - x) * Math.max(W * .62, F) / .62; // keep the bouquet together on very wide or tall windows
     const Y = small ? y => y * name.top / .56 : y => y * F;
     // x, y, size, where the stem starts, and the two points that lead it
     const places = small
       ? [[.4, .3, .46, [1.16, .6], [.98, .56], [.52, .56]], [.86, .43, .36, [1.16, .7], [1.08, .62], [.9, .6]], [1, .17, .25, [1.24, .5], [1.2, .44], [1.08, .34]], [1.2, .5, .1, [1.3, .8], [1.2, .7], [1.2, .6]]]
-      : [[.6, .27, .47, [.9, 1.32], [.885, .54], [.65, .62]], [.875, .47, .4, [.9, 1.32], [.86, .98], [.865, .75]], [.88, .1, .27, [.98, 1.32], [1.04, .7], [.95, .36]], [.985, .87, .24, [.93, 1.32], [.95, 1.1], [.97, 1.02]]];
+      : [[.6, .27, .47, [.9, ground], [.95, .5], [.65, .62]], [.875, .47, .4, [.89, ground], [.85, 1.2], [.865, .75]], [.88, .1, .27, [.98, ground], [1.05, .7], [.95, .36]], [.985, .87, .24, [.94, ground], [.96, 1.2], [.97, 1.02]]];
     heroFlowers.forEach((f, i) => { const [x, y, k, ...stem] = places[i]; f.x = X(x); f.y = Y(y); f.scale = U * k;
       const [r, ...via] = stem.map(p => [X(p[0]), Y(p[1])]); f.root = r; f.via = via; f.stemWidth = small ? [2.6, 1.5] : [4.8, 2.6]; });
-    grass.forEach((g, i) => { const r = random(i * 77 + 5); g.x = X(.9 + .12 * r()); g.y = Y(small ? .2 + .3 * r() : .55 + .3 * r()); g.root = small ? [W * 1.05, Y(.5 + .3 * r())] : [X(.88 + .1 * r()), F * 1.3]; });
+    grass.forEach((g, i) => { const r = random(i * 77 + 5); g.x = X(.9 + .12 * r()); g.y = Y(small ? .2 + .3 * r() : .55 + .3 * r()); g.root = small ? [W * 1.05, Y(.5 + .3 * r())] : [X(.88 + .1 * r()), F * ground]; });
 
     const L = small ? Math.min(W * .48, H * .26) : Math.min(W * .21, H * .4), foot = tops.contact + contact.offsetHeight;
     (small ? [[.27, .16, 1], [.82, .3, .95], [1.3, .3, .5], [1.4, .3, .4]] : [[.71, .34, 1, .66], [.9, .6, .92, .8], [.47, .2, .62, .62], [.985, .93, .55, .95]])

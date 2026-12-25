@@ -95,7 +95,7 @@ html:not(.live) .spot { display: none; }
 .bar a:hover { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1px; }
 
 /* ---- hero ---- */
-/* The name is as big as the flowers, which stand above it and to its right. */
+/* Only the name and the flowers, which stand above it and to its right. */
 .hero { height: 100svh; min-height: 42rem; }
 .hello { position: absolute !important; left: var(--edge); bottom: 3.4rem; }
 .name { width: var(--name); }
@@ -103,7 +103,11 @@ html:not(.live) .spot { display: none; }
 .last { transform: translate(var(--step, 940px), 30px); }
 .js .name:not(.is-ready) { visibility: hidden; }
 .word [mask] polyline { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
-.intro { position: absolute; left: 0; bottom: 0; display: grid; justify-items: start; gap: 1.25rem; width: min(17.5rem, 17vw + 2rem); }
+
+/* ---- intro ---- */
+/* The stems of the landing page run on down its right side. */
+.intro { padding: 17vh var(--edge) 12vh; }
+.intro .statement { max-width: 11.5em; margin-bottom: 2.4rem; }
 
 /* ---- projects ---- */
 .work { color: #ece3e4; }
@@ -182,7 +186,7 @@ html:not(.live) .spot { display: none; }
 
 /* ---- small screens ---- */
 @media (max-width: 1100px) and (min-width: 861px) {
-  :root { --column: 42vw; }
+  :root { --column: 42vw; --name: min(62vw, 104svh); }
   .about { grid-template-columns: 7fr 5fr; }
 }
 @media (max-width: 860px) {
@@ -191,7 +195,7 @@ html:not(.live) .spot { display: none; }
   :root { --name: min(100vw - 2 * var(--edge), 56svh); }
   .hello { right: var(--edge); bottom: 2.6rem; }
   .last { --step: 0px; }
-  .intro { position: static; width: auto; max-width: 24rem; margin-top: 1.4rem; gap: 1rem; }
+  .intro { padding: 14vh var(--edge) 9vh; }
   .reach { right: var(--edge); bottom: 12svh; }
   .live .index { display: flex; inset: 4.3rem var(--edge) auto auto; gap: 0; }
   .index button { width: 1.9rem; height: 2rem; padding: 0; font-size: 0; display: grid; place-items: center; }
